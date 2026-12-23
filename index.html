@@ -602,9 +602,15 @@ var Core = (function () {
     return out;
   }
 
-  /* آخر 5 شهور تنتهي بشهر تاريخ التقرير، على شهر إصدار المستند */
+  /* آخر 5 شهور تنتهي بشهر آخر إصدار (أو شهر التقرير لو مفيش إصدارات)، على شهر إصدار المستند */
   function monthly(docs, todayMs) {
-    var base = new Date(todayMs);
+    var endMs = todayMs;
+    var maxIssue = null;
+    docs.forEach(function (d) {
+      if (d._issue != null && (maxIssue == null || d._issue > maxIssue)) maxIssue = d._issue;
+    });
+    if (maxIssue != null) endMs = maxIssue;
+    var base = new Date(endMs);
     var buckets = [];
     for (var i = 4; i >= 0; i--) {
       var y = base.getUTCFullYear(), m = base.getUTCMonth() - i;
@@ -649,11 +655,24 @@ var Core = (function () {
     return s.replace(/\.0+$/, '');
   }
 
+  /* إزاحة تواريخ صفوف بعدد أيام: بتستخدم لبيانات المثال عشان تفضل بنفس الشكل أي يوم */
+  function shiftRows(rows, days) {
+    return rows.map(function (r) {
+      var o = {};
+      for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k];
+      if (!days) return o;
+      ['issueDate', 'recvDate', 'dueDate', 'respDate'].forEach(function (f) {
+        if (o[f]) { var t = parseDate(o[f]); if (t != null) o[f] = iso(addDays(t, days)); }
+      });
+      return o;
+    });
+  }
+
   return {
     DAY: DAY, DISCIPLINES: DISCIPLINES, TYPES: TYPES, STATUSES: STATUSES, PARTIES: PARTIES,
     DEFAULT_CFG: DEFAULT_CFG, MEASURES: MEASURES, MONTHS: MONTHS,
     parseDate: parseDate, iso: iso, addDays: addDays, todayISO: todayISO, num: num, revNum: revNum,
-    enrich: enrich, compute: compute, verdict: verdict, scoreOf: scoreOf,
+    enrich: enrich, compute: compute, verdict: verdict, scoreOf: scoreOf, shiftRows: shiftRows,
     byParty: byParty, timeline: timeline, monthly: monthly,
     fmtDate: fmtDate, fmtShort: fmtShort, fmtNum: fmtNum, round: round, clamp: clamp
   };
@@ -663,6 +682,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Core;
 </script>
 <script>
 var EXAMPLE = {
+ "anchor": "2026-12-22",
  "cfg": {
   "project": "برج النخيل — المرحلة الثانية",
   "client": "شركة النخيل للاستثمار العقاري",
@@ -1664,13 +1684,20 @@ var EXAMPLE = {
   ];
 
   /* ================== التخزين ================== */
-  function defaultState() {
+  /* بيانات المثال بتتحرك مع تاريخ اليوم: نفس الصورة كل يوم تفتح فيه الملف */
+  function materializeExample(today) {
+    today = today || Core.todayISO();
+    var days = Math.round((Core.parseDate(today) - Core.parseDate(EXAMPLE.anchor || today)) / Core.DAY);
     return {
-      rows: JSON.parse(JSON.stringify(EXAMPLE.rows)),
+      rows: Core.shiftRows(EXAMPLE.rows, days),
       cfg: JSON.parse(JSON.stringify(EXAMPLE.cfg)),
       isExample: true,
+      anchor: today,
       savedAt: null
     };
+  }
+  function defaultState() {
+    return materializeExample();
   }
   function load() {
     var s = null;
@@ -1682,6 +1709,15 @@ var EXAMPLE = {
       o.cfg = Object.assign({}, EXAMPLE.cfg, o.cfg);
       o.cfg.targets = Object.assign({}, EXAMPLE.cfg.targets, o.cfg.targets);
       o.cfg.weights = Object.assign({}, EXAMPLE.cfg.weights, o.cfg.weights);
+      if (o.isExample) {
+        var today = Core.todayISO();
+        var from = o.anchor || EXAMPLE.anchor || today;
+        if (from !== today) {
+          var days = Math.round((Core.parseDate(today) - Core.parseDate(from)) / Core.DAY);
+          o.rows = Core.shiftRows(o.rows, days);
+        }
+        o.anchor = today;
+      }
       return o;
     } catch (e) { return defaultState(); }
   }
@@ -1865,7 +1901,6 @@ var EXAMPLE = {
       s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="#fff" stroke="#0d4f5c" stroke-width="2.2"/>';
       s += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 10).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#0d4f5c">' + Core.fmtNum(p.v, 0) + '%</text>';
     });
-    s += '<text x="' + L + '" y="' + (T - 8) + '" font-size="10.5" fill="#94a6b0">عدد المستندات</text>';
     s += '</svg>';
     return s;
   }
@@ -2269,7 +2304,7 @@ var EXAMPLE = {
       '<li><b>تصدير نسخة</b> بينزّل ملف JSON فيه كل بياناتك — احتفظ بيه أو انقله لجهاز تاني بـ<b>استيراد نسخة</b>.</li>' +
       '<li>على الموبايل: افتح الملف من التنزيلات، ولو المتصفح سأل «افتح بـ» اختار Chrome أو Safari.</li>' +
       '</ul>' +
-      '<p class="note">بيانات المثال (50 مستند على مشروع «برج النخيل») للعرض بس. امسحها من قائمة ⋯ ← «مسح كل البيانات والبدء فاضي».</p>' +
+      '<p class="note">بيانات المثال (50 مستند على مشروع «برج النخيل») للعرض بس، وتواريخها بتتحرك مع تاريخ اليوم عشان تفضل بنفس الشكل أي يوم تفتح فيه الملف. امسحها من قائمة ⋯ ← «مسح كل البيانات والبدء فاضي».</p>' +
       '</div></div>';
   }
 
@@ -2377,7 +2412,7 @@ var EXAMPLE = {
     else if (act === 'load-example') {
       el('menu').classList.add('hide');
       if (!confirm('ترجع بيانات المثال؟ اللي عدّلته هيتم استبداله.')) return;
-      state = defaultState(); save(); render(); toast('رجعت بيانات المثال');
+      state = materializeExample(); save(); render(); toast('رجعت بيانات المثال');
     }
     else if (act === 'clear-all') {
       el('menu').classList.add('hide');
