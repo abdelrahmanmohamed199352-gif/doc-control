@@ -1,0 +1,2457 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ضبط المستندات — مؤشر الصحة وحزمة التأخير</title>
+<style>
+/* ============ أساسيات ============ */
+*, *::before, *::after { box-sizing: border-box; }
+:root {
+  --ink: #0f1b21; --ink2: #33474f; --muted: #64798a; --line: #e2e8ec; --line2: #eef2f4;
+  --bg: #eef1f4; --card: #ffffff;
+  --brand: #0d4f5c; --brand2: #11697a; --brandsoft: #e7f1f3;
+  --gold: #c9922f;
+  --good: #167a52; --goodsoft: #e6f3ec;
+  --warn: #b0761a; --warnsoft: #fbf1dd;
+  --bad: #ad3a2c; --badsoft: #fbeae7;
+  --r: 14px;
+  --shadow: 0 1px 2px rgba(15,27,33,.05), 0 8px 24px -18px rgba(15,27,33,.35);
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, "Noto Kufi Arabic", "Tahoma", "Arial", sans-serif;
+  font-size: 15px; line-height: 1.6; direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4 { margin: 0; font-weight: 700; letter-spacing: 0; }
+button { font: inherit; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.hide { display: none !important; }
+
+/* ============ الهيدر ============ */
+.appbar {
+  position: sticky; top: 0; z-index: 40;
+  background: #fff; border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(15,27,33,.02);
+}
+.appbar-in {
+  max-width: 1320px; margin: 0 auto; padding: 10px 18px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo {
+  width: 38px; height: 38px; border-radius: 10px; flex: 0 0 auto;
+  background: linear-gradient(160deg, var(--brand2), var(--brand));
+  color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.brand-t { min-width: 0; }
+.brand-t b { display: block; font-size: 15.5px; line-height: 1.25; }
+.brand-t span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.spacer { flex: 1 1 auto; }
+.actions { display: flex; align-items: center; gap: 6px; }
+.btn {
+  border: 1px solid var(--line); background: #fff; border-radius: 9px;
+  padding: 7px 11px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap; transition: background .15s, border-color .15s;
+}
+.btn:hover { background: #f7fafb; border-color: #cfd9de; }
+.btn svg { width: 15px; height: 15px; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand2); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: #f1f5f7; }
+.btn.sm { padding: 5px 9px; font-size: 12px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: #fff;
+  display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn:hover { background: #f7fafb; }
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; top: 40px; left: 0; min-width: 210px; background: #fff; border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: 0 12px 30px -12px rgba(15,27,33,.4); padding: 6px; z-index: 60;
+}
+.menu button {
+  display: block; width: 100%; text-align: right; padding: 9px 10px; border: 0; background: none;
+  border-radius: 8px; cursor: pointer; font-size: 13.5px;
+}
+.menu button:hover { background: #f2f6f8; }
+.menu .sep { height: 1px; background: var(--line); margin: 5px 4px; }
+.menu .danger { color: var(--bad); }
+
+/* ============ التبويبات ============ */
+.tabs { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 59px; z-index: 30; }
+.tabs-in { max-width: 1320px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tabs-in::-webkit-scrollbar { display: none; }
+.tab {
+  border: 0; background: none; padding: 11px 13px 10px; cursor: pointer; font-size: 13.5px; color: var(--muted);
+  border-bottom: 2.5px solid transparent; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+}
+.tab svg { width: 16px; height: 16px; opacity: .8; }
+.tab:hover { color: var(--ink2); }
+.tab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+.tab.active svg { opacity: 1; }
+.lbl-short { display: none; }
+
+/* ============ الحاوية ============ */
+.wrap { max-width: 1320px; margin: 0 auto; padding: 18px 18px 60px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fade .18s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tab-panel.active { animation: none !important; } }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.card-pad { padding: 16px 18px; }
+.card-h { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line2); }
+.card-h h3 { font-size: 15px; }
+.card-h .sub { font-size: 12.5px; color: var(--muted); }
+.section-title { font-size: 12px; color: var(--muted); letter-spacing: .04em; margin: 22px 0 8px; text-transform: uppercase; }
+
+/* ============ لوحة المؤشرات ============ */
+.hero { display: grid; grid-template-columns: 320px 1fr; gap: 14px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+.score-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px 18px 18px; text-align: center; }
+.ring-wrap { position: relative; width: 190px; height: 190px; }
+.ring-wrap svg { transform: rotate(-90deg); display: block; width: 100%; height: 100%; }
+.ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.ring-of { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.verdict { margin-top: 12px; font-size: 15px; font-weight: 700; }
+.verdict-text { font-size: 12.8px; color: var(--muted); margin-top: 4px; max-width: 260px; }
+.delta { margin-top: 10px; font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: var(--line2); color: var(--ink2); }
+.delta.up { background: var(--goodsoft); color: var(--good); }
+.delta.down { background: var(--badsoft); color: var(--bad); }
+
+.measures { padding: 6px 4px; }
+.measure {
+  display: grid; grid-template-columns: 1fr 92px 62px; gap: 10px; align-items: center;
+  padding: 11px 14px; border-bottom: 1px solid var(--line2); cursor: pointer;
+}
+.measure:last-child { border-bottom: 0; }
+.measure:hover { background: #f8fbfc; }
+.measure .m-name { font-size: 14px; font-weight: 600; }
+.measure .m-sub { font-size: 11.8px; color: var(--muted); margin-top: 1px; }
+.bar { height: 6px; border-radius: 99px; background: #edf1f3; overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; border-radius: 99px; }
+.m-actual { text-align: center; font-size: 17px; font-weight: 700; }
+.m-actual small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.chip { display: inline-block; padding: 3px 8px; border-radius: 7px; font-size: 12.5px; font-weight: 700; text-align: center; min-width: 52px; }
+.chip.good { background: var(--goodsoft); color: var(--good); }
+.chip.warn { background: var(--warnsoft); color: var(--warn); }
+.chip.bad { background: var(--badsoft); color: var(--bad); }
+
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+.kpi b { display: block; font-size: 22px; font-weight: 800; line-height: 1.15; }
+.kpi span { font-size: 11.5px; color: var(--muted); }
+.kpi.alert b { color: var(--bad); }
+
+.chart-card { margin-top: 14px; }
+.chart-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); padding: 0 18px 12px; flex-wrap: wrap; }
+.chart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-inline-end: 5px; }
+.chart-body { padding: 4px 10px 14px; }
+
+/* ============ جداول ============ */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.reg th, table.reg td { padding: 7px 8px; font-size: 12.3px; }
+table.reg th:nth-child(2) { min-width: 175px; }
+@media (max-width: 1340px) {
+  table.reg th:nth-child(4), table.reg td:nth-child(4) { display: none; }
+}
+th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line2); white-space: nowrap; }
+thead th { background: #f7fafb; font-size: 11.8px; color: var(--ink2); font-weight: 700; position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--line); }
+tbody tr:hover { background: #f8fbfc; }
+tbody tr.clickable { cursor: pointer; }
+td.wrap-cell { white-space: normal; min-width: 180px; }
+.t-right { text-align: left; }
+.tag { display: inline-block; font-size: 11.5px; padding: 2px 7px; border-radius: 6px; background: var(--line2); color: var(--ink2); white-space: nowrap; }
+.tag.good { background: var(--goodsoft); color: var(--good); }
+.tag.warn { background: var(--warnsoft); color: var(--warn); }
+.tag.bad { background: var(--badsoft); color: var(--bad); }
+.tag.brand { background: var(--brandsoft); color: var(--brand); }
+.tag.muted { background: #eef1f3; color: var(--muted); }
+
+/* ============ أدوات السجل ============ */
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line2); }
+.field { display: flex; align-items: center; gap: 6px; }
+.field label { font-size: 12px; color: var(--muted); }
+input[type=text], input[type=date], input[type=number], select, textarea {
+  border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; background: #fff; font-size: 13.5px; width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #cfe3e7; border-color: #9fc4cb; }
+.search { position: relative; flex: 1 1 200px; max-width: 320px; }
+.search input { padding-inline-start: 32px; }
+.search svg { position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--muted); }
+
+/* ============ المودال ============ */
+.overlay { position: fixed; inset: 0; background: rgba(11,22,28,.45); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.sheet { background: #fff; border-radius: 16px; width: 100%; max-width: 660px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px -20px rgba(0,0,0,.5); }
+.sheet-h { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.sheet-h h3 { font-size: 16px; flex: 1; }
+.sheet-b { padding: 16px 18px; overflow-y: auto; }
+.sheet-f { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-start; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-grid .full { grid-column: 1 / -1; }
+.fld label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.calc-line { background: var(--brandsoft); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: var(--brand); margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .overlay { padding: 0; align-items: flex-end; }
+  .sheet { max-width: none; border-radius: 18px 18px 0 0; max-height: 94vh; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+/* ============ الخط الزمني ============ */
+.tl-row td { border-bottom: 1px solid var(--line2); }
+.tl-gap { display: inline-block; min-width: 46px; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+.tl-gap.ok { background: #eef2f4; color: var(--ink2); }
+.tl-gap.mid { background: var(--warnsoft); color: var(--warn); }
+.tl-gap.long { background: var(--badsoft); color: var(--bad); }
+.tl-kind { font-weight: 600; }
+.tl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; }
+tr.long-row td { background: #fdf7f6; }
+
+/* ============ التحليل ============ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+.stat4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 760px) { .stat4 { grid-template-columns: repeat(2, 1fr); } }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font-size: 24px; font-weight: 800; }
+.stat span { font-size: 12px; color: var(--muted); }
+.party-row { display: grid; grid-template-columns: 165px 1fr 86px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line2); }
+.party-row:last-child { border-bottom: 0; }
+.party-bar { height: 16px; background: #f0f4f6; border-radius: 6px; overflow: hidden; }
+.party-bar > i { display: block; height: 100%; border-radius: 6px; }
+.claim-box { background: #fbfcfc; border: 1px dashed #cfd9de; border-radius: 12px; padding: 14px; font-size: 13.5px; line-height: 1.9; }
+.claim-box p { margin: 0 0 10px; }
+.claim-box p:last-child { margin-bottom: 0; }
+.note { font-size: 12.5px; color: var(--muted); background: #f7fafb; border-inline-start: 3px solid var(--brand2); padding: 10px 12px; border-radius: 8px; }
+.note.warn { border-color: var(--gold); background: #fdf9f0; color: #7a5a17; }
+
+/* ============ الدليل ============ */
+.prose { font-size: 14.5px; line-height: 1.95; }
+.prose h3 { font-size: 16px; margin: 22px 0 8px; color: var(--brand); }
+.prose h3:first-child { margin-top: 0; }
+.prose p { margin: 0 0 10px; }
+.prose ul { margin: 0 0 12px; padding-inline-start: 20px; }
+.prose li { margin-bottom: 6px; }
+.prose .quote { background: var(--brandsoft); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.prose code { background: #f2f5f7; padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+
+/* ============ تنبيهات ============ */
+.banner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 11px; font-size: 13px; margin-bottom: 14px; }
+.banner.info { background: var(--brandsoft); color: #0b4a56; }
+.banner.warn { background: var(--warnsoft); color: #6f5313; }
+.banner .btn { margin-inline-start: auto; }
+
+/* ============ الموبايل ============ */
+@media (max-width: 720px) {
+  body { font-size: 14.5px; }
+  .appbar-in { padding: 8px 12px; gap: 8px; }
+  .brand-t b { font-size: 14px; }
+  .brand-t span { max-width: 40vw; }
+  .tabs { top: 55px; }
+  .tab { padding: 11px 8px 10px; font-size: 12.5px; gap: 5px; }
+  .tab svg { display: none; }
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+  .tabs-in { justify-content: space-between; }
+  .wrap { padding: 12px 12px 50px; }
+  .card-pad { padding: 14px; }
+  .actions .btn span { display: none; }
+  .actions .btn { padding: 7px 9px; }
+  .ring-wrap { width: 168px; height: 168px; }
+  .ring-num { font-size: 40px; }
+  .measure { grid-template-columns: 1fr 74px 56px; padding: 10px 12px; }
+  .m-actual { font-size: 15px; }
+}
+
+/* جدول يتحول لكروت على الموبايل */
+@media (max-width: 720px) {
+  table.cards thead { display: none; }
+  table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; }
+  table.cards tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 8px 10px; background: #fff; }
+  table.cards td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 12px; white-space: normal; }
+  table.cards td::before { content: attr(data-label); color: var(--muted); font-size: 11.5px; flex: 0 0 auto; }
+  table.cards td.td-main { font-weight: 700; font-size: 14px; padding-bottom: 5px; border-bottom: 1px dashed var(--line); margin-bottom: 3px; }
+  table.cards td.td-main::before { content: ""; }
+  table.cards td.td-hide { display: none; }
+}
+
+/* ============ الطباعة ============ */
+@page { size: A4; margin: 11mm 10mm; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; }
+  .appbar, .tabs, .no-print, .toolbar, .banner .btn, .menu { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .tab-panel { display: none !important; }
+  .tab-panel.active { display: block !important; animation: none !important; opacity: 1 !important; transform: none !important; }
+  .card, .kpi, .stat { box-shadow: none !important; border-color: #cfd9de; }
+  .print-head { display: flex !important; }
+  .hero { grid-template-columns: 250px 1fr; }
+  .kpis { grid-template-columns: repeat(6, 1fr) !important; }
+  .stat4 { grid-template-columns: repeat(4, 1fr) !important; }
+  .grid-2 { grid-template-columns: 1fr 1fr !important; }
+  .ring-wrap { width: 170px; height: 170px; }
+  .ring-num { font-size: 44px; }
+  table { font-size: 8.6pt; }
+  th, td { padding: 4px 6px; }
+  thead th { background: #eef2f4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card, .stat, .kpi, tr, .measure { break-inside: avoid; }
+  .page-break { break-before: page; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.print-head { display: none; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--brand); padding-bottom: 6px; margin-bottom: 10px; }
+.print-head b { font-size: 13pt; color: var(--brand); }
+.print-head span { font-size: 9pt; color: #555; }
+
+</style>
+</head>
+<body>
+
+<header class="appbar no-print">
+  <div class="appbar-in">
+    <div class="brand">
+      <div class="logo">ض</div>
+      <div class="brand-t">
+        <b>ضبط المستندات</b>
+        <span id="brandSub">—</span>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="btn" data-act="print" title="طباعة أو حفظ PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>طباعة / PDF</span>
+      </button>
+      <div class="menu-wrap">
+        <button class="icon-btn" data-act="menu" title="المزيد">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+        <div class="menu hide" id="menu">
+          <button data-act="settings">إعدادات المشروع والتقرير</button>
+          <button data-act="export-json">تصدير نسخة (JSON)</button>
+          <button data-act="export-csv">تصدير السجل (CSV)</button>
+          <button data-act="import-json">استيراد نسخة</button>
+          <div class="sep"></div>
+          <button data-act="load-example">استعادة بيانات المثال</button>
+          <button class="danger" data-act="clear-all">مسح كل البيانات والبدء فاضي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs no-print">
+  <div class="tabs-in" id="tabs"></div>
+</nav>
+
+<main class="wrap">
+  <div class="print-head" id="printHead">
+    <b>ضبط المستندات — <span id="phProject"></span></b>
+    <span id="phDate"></span>
+  </div>
+
+  <div id="storageWarn"></div>
+
+  <section class="tab-panel active" id="panel-dashboard"></section>
+  <section class="tab-panel" id="panel-metrics"></section>
+  <section class="tab-panel" id="panel-register"></section>
+  <section class="tab-panel" id="panel-timeline"></section>
+  <section class="tab-panel" id="panel-analysis"></section>
+  <section class="tab-panel" id="panel-guide"></section>
+</main>
+
+<div id="modalRoot"></div>
+
+<script>
+/* ===== Core: calculation engine for the Document Control app =====
+   Pure functions, no DOM. Shared by the UI and by the node tests. */
+var Core = (function () {
+  'use strict';
+
+  var DAY = 86400000;
+
+  var DISCIPLINES = ['معماري', 'إنشائي', 'كهروميكانيكال', 'مدني', 'سلامة', 'واجهات', 'مواد', 'أخرى'];
+  var TYPES = ['Shop Drawing', 'Material Submittal', 'Method Statement', 'RFI', 'Calculation', 'ITP', 'Sample', 'Test Report', 'As-Built', 'O&M Manual', 'Pre-qualification'];
+  var STATUSES = ['معتمد', 'معتمد بملاحظات', 'مرفوض', 'قيد المراجعة', 'معلق'];
+  var PARTIES = ['الاستشاري', 'المالك', 'المقاول الرئيسي', 'مقاول الباطن', 'جهة خارجية', 'نحن (ضبط المستندات)'];
+
+  var DEFAULT_CFG = {
+    project: 'مشروع نموذجي — مبنى إداري',
+    client: '',
+    contractDays: 14,
+    targets: { onTime: 90, overdue: 5, churn: 1, transmittal: 95, firstPass: 70 },
+    weights: { onTime: 25, overdue: 25, churn: 15, transmittal: 20, firstPass: 15 }
+  };
+
+  function parseDate(s) {
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s));
+    if (!m) return null;
+    var t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(t) ? null : t;
+  }
+  function iso(ms) {
+    if (ms == null) return '';
+    var d = new Date(ms);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function addDays(ms, n) { return ms + n * DAY; }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function num(v) {
+    if (v === '' || v == null) return null;
+    var n = Number(String(v).replace(/[^\d.\-]/g, ''));
+    return isNaN(n) ? null : n;
+  }
+  function revNum(rev) {
+    var m = String(rev == null ? '' : rev).match(/\d+/);
+    return m ? parseInt(m[0], 10) : 0;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function round(v, n) { var p = Math.pow(10, n == null ? 1 : n); return Math.round(v * p) / p; }
+
+  /* ---------- per-document derivation ---------- */
+  function enrich(r, cfg, todayMs) {
+    cfg = cfg || DEFAULT_CFG;
+    var issue = parseDate(r.issueDate);
+    var recv = parseDate(r.recvDate);
+    var resp = parseDate(r.respDate);
+    var respDays = num(r.respDays);
+    if (respDays == null) respDays = cfg.contractDays || 14;
+    var due = parseDate(r.dueDate);
+    if (due == null && recv != null) due = addDays(recv, respDays);
+
+    var open = resp == null;
+    var end = open ? todayMs : resp;
+    var held = recv != null && end != null ? Math.max(0, Math.round((end - recv) / DAY)) : null;
+    var late = due != null && end != null ? Math.max(0, Math.round((end - due) / DAY)) : 0;
+    var overdueNow = open && due != null && todayMs > due;
+    var onTime = (!open && due != null) ? resp <= due : null;
+    var isOurs = r.holder === 'نحن (ضبط المستندات)';
+    var internal = isOurs ? late : 0;
+
+    return {
+      id: r.id, no: r.no || '', title: r.title || '', disc: r.disc || '', type: r.type || '',
+      rev: r.rev || 'R0', revNo: revNum(r.rev), issueDate: r.issueDate || '',
+      transmittal: r.transmittal || '', recvDate: r.recvDate || '', respDays: respDays,
+      dueDate: iso(due), respDate: r.respDate || '', replyRef: r.replyRef || '',
+      comments: num(r.comments) || 0, status: r.status || 'مفتوح', holder: r.holder || 'الاستشاري',
+      notes: r.notes || '',
+      _issue: issue, _recv: recv, _resp: resp, _due: due,
+      held: held, late: late, open: open, overdueNow: overdueNow, onTime: onTime,
+      internal: internal, claimable: late - internal
+    };
+  }
+
+  /* ---------- scoring ---------- */
+  function scoreOf(key, actual, target) {
+    if (actual == null || isNaN(actual)) return 0;
+    if (key === 'overdue' || key === 'churn') {
+      if (actual <= 0) return 100;
+      return clamp((target / actual) * 100, 0, 100);
+    }
+    return clamp((actual / target) * 100, 0, 100);
+  }
+
+  var MEASURES = [
+    { key: 'onTime', ar: 'الردود في وقتها', short: 'في وقتها', unit: '%', lower: false,
+      def: 'نسبة المستندات اللي رجع ردها في تاريخ الاستحقاق أو قبله، من إجمالي المستندات اللي رجع لها رد.' },
+    { key: 'overdue', ar: 'المتأخر الآن', short: 'متأخر', unit: '%', lower: true,
+      def: 'نسبة المستندات المفتوحة اللي فات تاريخ استحقاقها النهارده، من إجمالي المستندات اللي لها تاريخ استحقاق.' },
+    { key: 'churn', ar: 'عدد الإصدارات لكل مستند', short: 'إصدارات', unit: '', lower: true,
+      def: 'متوسط رقم الإصدار لكل مستند. كل ما زاد، كل ما كانت المستندات راجعة لإعادة العمل.' },
+    { key: 'transmittal', ar: 'دقة الإرساليات', short: 'إرساليات', unit: '%', lower: false,
+      def: 'نسبة الإرساليات اللي كل مستنداتها عدّت من غير رفض، من إجمالي الإرساليات.' },
+    { key: 'firstPass', ar: 'معتمد من أول مرة', short: 'أول مرة', unit: '%', lower: false,
+      def: 'نسبة المستندات اللي اتعتمدت من غير أي تعليق، من إجمالي المستندات اللي رجع لها رد.' }
+  ];
+
+  /* ---------- main metrics ---------- */
+  function compute(rows, cfg, todayMs) {
+    cfg = cfg || DEFAULT_CFG;
+    todayMs = todayMs == null ? parseDate(todayISO()) : todayMs;
+    var docs = rows.map(function (r) { return enrich(r, cfg, todayMs); });
+
+    var closed = docs.filter(function (d) { return !d.open; });
+    var openDocs = docs.filter(function (d) { return d.open; });
+    /* المتأخر: المستندات المفتوحة غير المعلّقة اللي فات استحقاقها، على إجمالي المفتوحة غير المعلّقة */
+    var liveOpen = openDocs.filter(function (d) { return d.status !== 'معلق'; });
+    var overdueDocs = liveOpen.filter(function (d) { return d.overdueNow; });
+    var onTimeDocs = closed.filter(function (d) { return d.onTime; });
+
+    var onTime = closed.length ? (onTimeDocs.length / closed.length) * 100 : null;
+    var overdue = liveOpen.length ? (overdueDocs.length / liveOpen.length) * 100 : 0;
+    var churn = docs.length ? docs.reduce(function (s, d) { return s + d.revNo; }, 0) / docs.length : 0;
+
+    var groups = {};
+    docs.forEach(function (d) {
+      var k = d.transmittal || '—';
+      (groups[k] = groups[k] || []).push(d);
+    });
+    var tKeys = Object.keys(groups).filter(function (k) { return k !== '—'; });
+    var badT = tKeys.filter(function (k) {
+      return groups[k].some(function (d) { return d.status === 'مرفوض'; });
+    });
+    var transmittal = tKeys.length ? ((tKeys.length - badT.length) / tKeys.length) * 100 : null;
+
+    var cleanDocs = closed.filter(function (d) { return d.status === 'معتمد' && d.comments === 0; });
+    var firstPass = closed.length ? (cleanDocs.length / closed.length) * 100 : null;
+
+    var actuals = { onTime: onTime, overdue: overdue, churn: churn, transmittal: transmittal, firstPass: firstPass };
+    var items = MEASURES.map(function (m) {
+      var target = cfg.targets[m.key];
+      var act = actuals[m.key];
+      var score = (act == null) ? 0 : scoreOf(m.key, act, target);
+      return {
+        key: m.key, ar: m.ar, short: m.short, unit: m.unit, lower: m.lower, def: m.def,
+        target: target, actual: act, score: score,
+        weight: cfg.weights[m.key] || 0,
+        contribution: score * (cfg.weights[m.key] || 0) / 100
+      };
+    });
+
+    var wsum = items.reduce(function (s, i) { return s + i.weight; }, 0) || 1;
+    var overall = items.reduce(function (s, i) { return s + i.score * i.weight; }, 0) / wsum;
+
+    var heldAll = docs.filter(function (d) { return d.held != null; });
+    var avgHeld = heldAll.length ? heldAll.reduce(function (s, d) { return s + d.held; }, 0) / heldAll.length : 0;
+    var lateAll = docs.reduce(function (s, d) { return s + d.late; }, 0);
+    var internalAll = docs.reduce(function (s, d) { return s + d.internal; }, 0);
+
+    return {
+      today: todayMs, docs: docs, items: items, overall: overall,
+      counts: {
+        total: docs.length, closed: closed.length, open: openDocs.length,
+        liveOpen: liveOpen.length, suspended: docs.filter(function (d) { return d.status === 'معلق'; }).length,
+        overdue: overdueDocs.length, rejected: docs.filter(function (d) { return d.status === 'مرفوض'; }).length,
+        onTime: onTimeDocs.length, transmittals: tKeys.length, badTransmittals: badT.length,
+        clean: cleanDocs.length, revisions: docs.reduce(function (s, d) { return s + d.revNo; }, 0)
+      },
+      extra: {
+        avgHeld: avgHeld, lateDays: lateAll, internalDays: internalAll, claimableDays: lateAll - internalAll,
+        longestHold: docs.reduce(function (m, d) { return Math.max(m, d.held || 0); }, 0)
+      },
+      byParty: byParty(docs),
+      monthly: monthly(docs, todayMs),
+      timeline: timeline(docs, todayMs),
+      longest: docs.slice().sort(function (a, b) { return b.late - a.late || (b.held || 0) - (a.held || 0); })
+        .filter(function (d) { return d.late > 0; }).slice(0, 5)
+    };
+  }
+
+  function verdict(score) {
+    if (score >= 80) return { label: 'تحكم قوي', tone: 'good', text: 'الضبط ماسك المشروع. الفجوة الوحيدة اللي تستحق تقرير هي أدق رقم تحت.' };
+    if (score >= 65) return { label: 'تحكم متوسط', tone: 'warn', text: 'الشغل ماشي، بس فيه نقطة أو اتنين بتسحب الدرجة لتحت ومحتاجة متابعة أسبوعية.' };
+    if (score >= 50) return { label: 'تحكم ضعيف', tone: 'bad', text: 'الفاقد أكبر من اللي ماسك. محتاج خطة إغلاق على المؤشرات الحمرا.' };
+    return { label: 'خطر', tone: 'bad', text: 'الملف مش تحت السيطرة. ابدأ بحصر وإغلاق المتأخر قبل أي حاجة تانية.' };
+  }
+
+  /* ---------- delay pack ---------- */
+  function byParty(docs) {
+    var map = {};
+    PARTIES.forEach(function (p) { map[p] = { party: p, docs: 0, held: 0, late: 0, internal: 0, open: 0 }; });
+    docs.forEach(function (d) {
+      var k = d.holder || 'الاستشاري';
+      if (!map[k]) map[k] = { party: k, docs: 0, held: 0, late: 0, internal: 0, open: 0 };
+      map[k].docs++;
+      map[k].held += d.held || 0;
+      map[k].late += d.late || 0;
+      if (d.internal > 0) map[k].internal += d.internal;
+      if (d.open) map[k].open++;
+    });
+    var arr = Object.keys(map).map(function (k) { return map[k]; });
+    arr.sort(function (a, b) { return b.held - a.held; });
+    return arr;
+  }
+
+  function timeline(docs, todayMs) {
+    var out = [];
+    docs.forEach(function (d) {
+      var ref = (d.transmittal || '—') + (d.issueDate ? ' · ' + fmtShort(d.issueDate) : '');
+      if (d._issue != null) {
+        out.push({ date: d._issue, seq: 1, doc: d, kind: 'إصدار', gap: null, party: 'نحن (ضبط المستندات)', ref: ref, open: false });
+      }
+      if (d._recv != null) {
+        out.push({ date: d._recv, seq: 2, doc: d, kind: 'استلام الطرف الآخر', gap: d._issue != null ? Math.round((d._recv - d._issue) / DAY) : null, party: 'الطرف المستلم', ref: ref, open: false });
+      }
+      if (d._resp != null) {
+        out.push({ date: d._resp, seq: 3, doc: d, kind: 'رد', gap: d._recv != null ? Math.round((d._resp - d._recv) / DAY) : null, party: d.holder, ref: d.replyRef || '—', open: false });
+      } else if (d._recv != null) {
+        /* المستند المفتوح بيتسجل على آخر حركة حقيقية، مش على تاريخ النهارده */
+        out.push({ date: d._recv, seq: 3, doc: d, kind: 'لسه مفتوح', gap: Math.round((todayMs - d._recv) / DAY), party: d.holder, ref: 'مفتوح حتى اليوم', open: true });
+      }
+    });
+    out.sort(function (a, b) { return a.date - b.date || a.seq - b.seq || (a.doc.no > b.doc.no ? 1 : -1); });
+    return out;
+  }
+
+  /* آخر 5 شهور تنتهي بشهر تاريخ التقرير، على شهر إصدار المستند */
+  function monthly(docs, todayMs) {
+    var base = new Date(todayMs);
+    var buckets = [];
+    for (var i = 4; i >= 0; i--) {
+      var y = base.getUTCFullYear(), m = base.getUTCMonth() - i;
+      while (m < 0) { m += 12; y--; }
+      buckets.push({ key: y + '-' + pad(m + 1), label: MONTHS_S[m] + ' ' + String(y).slice(2), count: 0, closed: 0, onTime: 0, late: 0, held: 0 });
+    }
+    var idx = {};
+    buckets.forEach(function (b) { idx[b.key] = b; });
+    docs.forEach(function (d) {
+      if (d._issue == null) return;
+      var dt = new Date(d._issue);
+      var b = idx[dt.getUTCFullYear() + '-' + pad(dt.getUTCMonth() + 1)];
+      if (!b) return;
+      b.count++;
+      if (!d.open) { b.closed++; if (d.onTime) b.onTime++; }
+      b.late += d.late;
+      b.held += d.held || 0;
+    });
+    buckets.forEach(function (b) { b.onTimePct = b.closed ? (b.onTime / b.closed) * 100 : null; });
+    return buckets;
+  }
+
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var MONTHS_S = ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'];
+  function monthLabel(m) { return MONTHS_S[m]; }
+
+  function fmtShort(s) {
+    var t = parseDate(s);
+    if (t == null) return s || '';
+    var d = new Date(t);
+    return pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1);
+  }
+  function fmtDate(s) {
+    var t = parseDate(s);
+    if (t == null) return s || '—';
+    var d = new Date(t);
+    return pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+  }
+  function fmtNum(v, n) {
+    if (v == null || isNaN(v)) return '—';
+    var s = round(v, n == null ? 1 : n).toFixed(n == null ? 1 : n);
+    return s.replace(/\.0+$/, '');
+  }
+
+  return {
+    DAY: DAY, DISCIPLINES: DISCIPLINES, TYPES: TYPES, STATUSES: STATUSES, PARTIES: PARTIES,
+    DEFAULT_CFG: DEFAULT_CFG, MEASURES: MEASURES, MONTHS: MONTHS,
+    parseDate: parseDate, iso: iso, addDays: addDays, todayISO: todayISO, num: num, revNum: revNum,
+    enrich: enrich, compute: compute, verdict: verdict, scoreOf: scoreOf,
+    byParty: byParty, timeline: timeline, monthly: monthly,
+    fmtDate: fmtDate, fmtShort: fmtShort, fmtNum: fmtNum, round: round, clamp: clamp
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Core;
+
+</script>
+<script>
+var EXAMPLE = {
+ "cfg": {
+  "project": "برج النخيل — المرحلة الثانية",
+  "client": "شركة النخيل للاستثمار العقاري",
+  "contractDays": 14,
+  "targets": {
+   "onTime": 90,
+   "overdue": 5,
+   "churn": 1,
+   "transmittal": 95,
+   "firstPass": 70
+  },
+  "weights": {
+   "onTime": 25,
+   "overdue": 25,
+   "churn": 15,
+   "transmittal": 20,
+   "firstPass": 15
+  }
+ },
+ "rows": [
+  {
+   "id": "d01",
+   "no": "PRJ2-STR-DWG-001",
+   "title": "تفاصيل تسليح القواعد - محور A",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-08-05",
+   "transmittal": "TRN-2026-041",
+   "recvDate": "2026-08-07",
+   "respDays": 12,
+   "respDate": "2026-08-19",
+   "replyRef": "SC-110/2026",
+   "reviewer": "م. أحمد الشريف",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d02",
+   "no": "PRJ2-STR-DWG-002",
+   "title": "قطاع في الأساسات - بلوك 2",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-08-05",
+   "transmittal": "TRN-2026-041",
+   "recvDate": "2026-08-06",
+   "respDays": 13,
+   "respDate": "2026-08-18",
+   "replyRef": "SC-111/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d03",
+   "no": "PRJ2-STR-CAL-001",
+   "title": "حساب تصميم الكمرات - الدور الأرضي",
+   "disc": "إنشائي",
+   "type": "Calculation",
+   "rev": 2,
+   "issueDate": "2026-08-05",
+   "transmittal": "TRN-2026-041",
+   "recvDate": "2026-08-06",
+   "respDays": 13,
+   "respDate": "2026-08-17",
+   "replyRef": "SC-112/2026",
+   "reviewer": "م. خالد العتيبي",
+   "status": "معتمد بملاحظات",
+   "comments": 2,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d04",
+   "no": "PRJ2-STR-DWG-003",
+   "title": "تفاصيل تسليح السقف - الدور الأرضي",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 2,
+   "issueDate": "2026-08-05",
+   "transmittal": "TRN-2026-041",
+   "recvDate": "2026-08-06",
+   "respDays": 13,
+   "respDate": "2026-08-16",
+   "replyRef": "SC-113/2026",
+   "reviewer": "م. نهى فؤاد",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d05",
+   "no": "PRJ2-STR-DWG-004",
+   "title": "تفاصيل السلالم الخرسانية",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-08-05",
+   "transmittal": "TRN-2026-041",
+   "recvDate": "2026-08-07",
+   "respDays": 12,
+   "respDate": "2026-08-18",
+   "replyRef": "SC-114/2026",
+   "reviewer": "م. طارق حلمي",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d06",
+   "no": "PRJ2-ARC-DWG-001",
+   "title": "مخطط معماري - الدور الأرضي",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-09-02",
+   "transmittal": "TRN-2026-042",
+   "recvDate": "2026-09-03",
+   "respDays": 13,
+   "respDate": "2026-09-16",
+   "replyRef": "SC-115/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d07",
+   "no": "PRJ2-ARC-DWG-002",
+   "title": "مخطط معماري - الدور الأول",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-09-02",
+   "transmittal": "TRN-2026-042",
+   "recvDate": "2026-09-03",
+   "respDays": 13,
+   "respDate": "2026-09-15",
+   "replyRef": "SC-116/2026",
+   "reviewer": "م. خالد العتيبي",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d08",
+   "no": "PRJ2-ARC-DWG-003",
+   "title": "تفاصيل الحوائط الجبسية",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 2,
+   "issueDate": "2026-09-02",
+   "transmittal": "TRN-2026-042",
+   "recvDate": "2026-09-03",
+   "respDays": 13,
+   "respDate": "2026-09-14",
+   "replyRef": "SC-117/2026",
+   "reviewer": "م. نهى فؤاد",
+   "status": "معتمد بملاحظات",
+   "comments": 1,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d09",
+   "no": "PRJ2-ARC-MAT-001",
+   "title": "اعتماد بلاط الأرضيات",
+   "disc": "معماري",
+   "type": "Material Submittal",
+   "rev": 2,
+   "issueDate": "2026-09-02",
+   "transmittal": "TRN-2026-042",
+   "recvDate": "2026-09-04",
+   "respDays": 19,
+   "respDate": "2026-09-20",
+   "replyRef": "SC-118/2026",
+   "reviewer": "م. طارق حلمي",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d10",
+   "no": "PRJ2-ARC-DWG-004",
+   "title": "قطاع في الواجهة الشمالية",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-09-02",
+   "transmittal": "TRN-2026-042",
+   "recvDate": "2026-09-03",
+   "respDays": 13,
+   "respDate": "2026-09-22",
+   "replyRef": "SC-119/2026",
+   "reviewer": "م. أحمد الشريف",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d11",
+   "no": "PRJ2-MEP-DWG-001",
+   "title": "مخطط تكييف - الدور الثاني",
+   "disc": "كهروميكانيكال",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-09-20",
+   "transmittal": "TRN-2026-043",
+   "recvDate": "2026-09-21",
+   "respDays": 13,
+   "respDate": "2026-10-04",
+   "replyRef": "SC-120/2026",
+   "reviewer": "م. خالد العتيبي",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d12",
+   "no": "PRJ2-MEP-DWG-002",
+   "title": "تمديدات صحية - البدروم",
+   "disc": "كهروميكانيكال",
+   "type": "Shop Drawing",
+   "rev": 3,
+   "issueDate": "2026-09-20",
+   "transmittal": "TRN-2026-043",
+   "recvDate": "2026-09-21",
+   "respDays": 13,
+   "respDate": "2026-10-03",
+   "replyRef": "SC-121/2026",
+   "reviewer": "م. نهى فؤاد",
+   "status": "مرفوض",
+   "comments": 4,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d13",
+   "no": "PRJ2-MEP-DWG-003",
+   "title": "لوحة توزيع كهرباء - الدور الأرضي",
+   "disc": "كهروميكانيكال",
+   "type": "Shop Drawing",
+   "rev": 4,
+   "issueDate": "2026-09-20",
+   "transmittal": "TRN-2026-043",
+   "recvDate": "2026-09-22",
+   "respDays": 12,
+   "respDate": "2026-10-13",
+   "replyRef": "SC-122/2026",
+   "reviewer": "م. طارق حلمي",
+   "status": "مرفوض",
+   "comments": 5,
+   "holder": "الاستشاري",
+   "notes": "مخطط رجع مرفوض — إعادة تقديم مطلوبة."
+  },
+  {
+   "id": "d14",
+   "no": "PRJ2-MEP-MAT-001",
+   "title": "اعتماد مواسير PVC",
+   "disc": "كهروميكانيكال",
+   "type": "Material Submittal",
+   "rev": 3,
+   "issueDate": "2026-09-20",
+   "transmittal": "TRN-2026-043",
+   "recvDate": "2026-09-21",
+   "respDays": 20,
+   "respDate": "2026-10-08",
+   "replyRef": "SC-123/2026",
+   "reviewer": "م. أحمد الشريف",
+   "status": "مرفوض",
+   "comments": 3,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d15",
+   "no": "PRJ2-MEP-CAL-001",
+   "title": "حساب أحمال التكييف - الدور الثالث",
+   "disc": "كهروميكانيكال",
+   "type": "Calculation",
+   "rev": 4,
+   "issueDate": "2026-09-20",
+   "transmittal": "TRN-2026-043",
+   "recvDate": "2026-09-21",
+   "respDays": 13,
+   "respDate": "2026-10-16",
+   "replyRef": "SC-124/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "مرفوض",
+   "comments": 6,
+   "holder": "الاستشاري",
+   "notes": "حساب رجع مرفوض بعد 12 يوم."
+  },
+  {
+   "id": "d16",
+   "no": "PRJ2-ARC-MAT-002",
+   "title": "اعتماد الأبواب الخشبية",
+   "disc": "معماري",
+   "type": "Material Submittal",
+   "rev": 1,
+   "issueDate": "2026-10-06",
+   "transmittal": "TRN-2026-044",
+   "recvDate": "2026-10-07",
+   "respDays": 20,
+   "respDate": "2026-10-27",
+   "replyRef": "SC-125/2026",
+   "reviewer": "م. نهى فؤاد",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d17",
+   "no": "PRJ2-ARC-DWG-005",
+   "title": "تفاصيل الأسقف المستعارة",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 2,
+   "issueDate": "2026-10-06",
+   "transmittal": "TRN-2026-044",
+   "recvDate": "2026-10-08",
+   "respDays": 12,
+   "respDate": "2026-10-19",
+   "replyRef": "SC-126/2026",
+   "reviewer": "م. طارق حلمي",
+   "status": "معتمد بملاحظات",
+   "comments": 2,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d18",
+   "no": "PRJ2-ARC-MAT-003",
+   "title": "اعتماد الدهانات",
+   "disc": "معماري",
+   "type": "Material Submittal",
+   "rev": 2,
+   "issueDate": "2026-10-06",
+   "transmittal": "TRN-2026-044",
+   "recvDate": "2026-10-07",
+   "respDays": 20,
+   "respDate": "2026-11-03",
+   "replyRef": "OW-57/2026",
+   "reviewer": "م. أحمد الشريف",
+   "status": "معتمد بملاحظات",
+   "comments": 3,
+   "holder": "المالك",
+   "notes": "اعتماد تشطيب عند المالك — تأخر 7 أيام."
+  },
+  {
+   "id": "d19",
+   "no": "PRJ2-ARC-DWG-006",
+   "title": "مخطط الأثاث - الدور الأرضي",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 2,
+   "issueDate": "2026-10-06",
+   "transmittal": "TRN-2026-044",
+   "recvDate": "2026-10-07",
+   "respDays": 13,
+   "respDate": "2026-10-17",
+   "replyRef": "SC-128/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d20",
+   "no": "PRJ2-ARC-DWG-007",
+   "title": "تفاصيل الواجهة الزجاجية",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-10-06",
+   "transmittal": "TRN-2026-044",
+   "recvDate": "2026-10-07",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. خالد العتيبي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": "مراجعة معلّقة عند الاستشاري من 20/10 — متابعة أسبوعية موثّقة."
+  },
+  {
+   "id": "d21",
+   "no": "PRJ2-STR-DWG-005",
+   "title": "تفاصيل الجدران الساندة - البدروم",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-10-27",
+   "transmittal": "TRN-2026-045",
+   "recvDate": "2026-10-29",
+   "respDays": 12,
+   "respDate": "2026-11-10",
+   "replyRef": "SC-130/2026",
+   "reviewer": "م. طارق حلمي",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d22",
+   "no": "PRJ2-STR-CAL-002",
+   "title": "حساب الأحمال الحية - الأسطح",
+   "disc": "إنشائي",
+   "type": "Calculation",
+   "rev": 2,
+   "issueDate": "2026-10-27",
+   "transmittal": "TRN-2026-045",
+   "recvDate": "2026-10-28",
+   "respDays": 13,
+   "respDate": "2026-11-09",
+   "replyRef": "SC-131/2026",
+   "reviewer": "م. أحمد الشريف",
+   "status": "معتمد بملاحظات",
+   "comments": 1,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d23",
+   "no": "PRJ2-STR-DWG-006",
+   "title": "تفاصيل تسليح الأعمدة - الدور الأول",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 2,
+   "issueDate": "2026-10-27",
+   "transmittal": "TRN-2026-045",
+   "recvDate": "2026-10-28",
+   "respDays": 13,
+   "respDate": "2026-11-08",
+   "replyRef": "SC-132/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "معتمد بملاحظات",
+   "comments": 2,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d24",
+   "no": "PRJ2-STR-DWG-007",
+   "title": "تفاصيل البلاطات الفطرية",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 3,
+   "issueDate": "2026-10-27",
+   "transmittal": "TRN-2026-045",
+   "recvDate": "2026-10-28",
+   "respDays": 13,
+   "respDate": "2026-11-15",
+   "replyRef": "SC-133/2026",
+   "reviewer": "م. خالد العتيبي",
+   "status": "معتمد بملاحظات",
+   "comments": 3,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d25",
+   "no": "PRJ2-STR-MTS-001",
+   "title": "طريقة تنفيذ الخرسانة المسلحة",
+   "disc": "إنشائي",
+   "type": "Method Statement",
+   "rev": 0,
+   "issueDate": "2026-10-27",
+   "transmittal": "TRN-2026-045",
+   "recvDate": "2026-10-29",
+   "respDays": 12,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. نهى فؤاد",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "المالك",
+   "notes": "اعتماد مادة عند المالك — الإرسال موثّق والمتابعة مسجّلة."
+  },
+  {
+   "id": "d26",
+   "no": "PRJ2-MEP-DWG-004",
+   "title": "مسارات الكابلات - الدور الثالث",
+   "disc": "كهروميكانيكال",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-11-10",
+   "transmittal": "TRN-2026-046",
+   "recvDate": "2026-11-11",
+   "respDays": 13,
+   "respDate": "2026-11-24",
+   "replyRef": "SC-135/2026",
+   "reviewer": "م. أحمد الشريف",
+   "status": "معتمد",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d27",
+   "no": "PRJ2-MEP-MAT-002",
+   "title": "اعتماد كابلات الكهرباء",
+   "disc": "كهروميكانيكال",
+   "type": "Material Submittal",
+   "rev": 2,
+   "issueDate": "2026-11-10",
+   "transmittal": "TRN-2026-046",
+   "recvDate": "2026-11-11",
+   "respDays": 20,
+   "respDate": "2026-11-30",
+   "replyRef": "SC-136/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "معتمد بملاحظات",
+   "comments": 2,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d28",
+   "no": "PRJ2-MEP-DWG-005",
+   "title": "تمديدات الحريق - البدروم",
+   "disc": "كهروميكانيكال",
+   "type": "Shop Drawing",
+   "rev": 2,
+   "issueDate": "2026-11-10",
+   "transmittal": "TRN-2026-046",
+   "recvDate": "2026-11-11",
+   "respDays": 13,
+   "respDate": "2026-11-22",
+   "replyRef": "SC-137/2026",
+   "reviewer": "م. خالد العتيبي",
+   "status": "معتمد بملاحظات",
+   "comments": 1,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d29",
+   "no": "PRJ2-MEP-MAT-003",
+   "title": "اعتماد وحدات التكييف",
+   "disc": "كهروميكانيكال",
+   "type": "Material Submittal",
+   "rev": 1,
+   "issueDate": "2026-11-10",
+   "transmittal": "TRN-2026-046",
+   "recvDate": "2026-11-12",
+   "respDays": 19,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. نهى فؤاد",
+   "status": "معلق",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": "مراجعة مادة متأخرة — فيه مراسلة متابعة."
+  },
+  {
+   "id": "d30",
+   "no": "PRJ2-MEP-DWG-006",
+   "title": "مخطط الصرف الصحي - السطح",
+   "disc": "كهروميكانيكال",
+   "type": "Shop Drawing",
+   "rev": 1,
+   "issueDate": "2026-11-10",
+   "transmittal": "TRN-2026-046",
+   "recvDate": "2026-11-11",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. طارق حلمي",
+   "status": "معلق",
+   "comments": 0,
+   "holder": "نحن (ضبط المستندات)",
+   "notes": "موقوف داخلياً لحين تحديث التصميم — مستبعد من المطالبة."
+  },
+  {
+   "id": "d31",
+   "no": "PRJ2-CIV-DWG-001",
+   "title": "مخطط تنسيق الموقع العام",
+   "disc": "مدني",
+   "type": "Shop Drawing",
+   "rev": 3,
+   "issueDate": "2026-12-02",
+   "transmittal": "TRN-2026-047",
+   "recvDate": "2026-12-03",
+   "respDays": 13,
+   "respDate": "2026-12-16",
+   "replyRef": "SC-140/2026",
+   "reviewer": "م. سارة منصور",
+   "status": "مرفوض",
+   "comments": 4,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d32",
+   "no": "PRJ2-CIV-DWG-002",
+   "title": "تفاصيل الطرق الداخلية",
+   "disc": "مدني",
+   "type": "Shop Drawing",
+   "rev": 4,
+   "issueDate": "2026-12-02",
+   "transmittal": "TRN-2026-047",
+   "recvDate": "2026-12-03",
+   "respDays": 13,
+   "respDate": "2026-12-15",
+   "replyRef": "SC-141/2026",
+   "reviewer": "م. خالد العتيبي",
+   "status": "مرفوض",
+   "comments": 5,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d33",
+   "no": "PRJ2-CIV-MTS-001",
+   "title": "طريقة تنفيذ أعمال الردم",
+   "disc": "مدني",
+   "type": "Method Statement",
+   "rev": 3,
+   "issueDate": "2026-12-02",
+   "transmittal": "TRN-2026-047",
+   "recvDate": "2026-12-04",
+   "respDays": 12,
+   "respDate": "2026-12-14",
+   "replyRef": "SC-142/2026",
+   "reviewer": "م. نهى فؤاد",
+   "status": "مرفوض",
+   "comments": 3,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d34",
+   "no": "PRJ2-CIV-DWG-003",
+   "title": "شبكة الصرف الخارجي - المناسيب",
+   "disc": "مدني",
+   "type": "Shop Drawing",
+   "rev": 3,
+   "issueDate": "2026-12-02",
+   "transmittal": "TRN-2026-047",
+   "recvDate": "2026-12-03",
+   "respDays": 13,
+   "respDate": "2026-12-21",
+   "replyRef": "SC-143/2026",
+   "reviewer": "م. طارق حلمي",
+   "status": "مرفوض",
+   "comments": 2,
+   "holder": "الاستشاري",
+   "notes": "رجع مرفوض — تعليقات على المناسيب."
+  },
+  {
+   "id": "d35",
+   "no": "PRJ2-CIV-MAT-001",
+   "title": "اعتماد مواد الرصف",
+   "disc": "مدني",
+   "type": "Material Submittal",
+   "rev": 0,
+   "issueDate": "2026-12-02",
+   "transmittal": "TRN-2026-047",
+   "recvDate": "2026-12-03",
+   "respDays": 20,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. أحمد الشريف",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d36",
+   "no": "PRJ2-SAF-DWG-001",
+   "title": "مخطط مخارج الطوارئ - الأدوار المتكررة",
+   "disc": "سلامة",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-08",
+   "transmittal": "TRN-2026-048",
+   "recvDate": "2026-12-09",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. خالد العتيبي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d37",
+   "no": "PRJ2-SAF-DWG-002",
+   "title": "مخطط أنظمة الإطفاء - البدروم",
+   "disc": "سلامة",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-08",
+   "transmittal": "TRN-2026-048",
+   "recvDate": "2026-12-10",
+   "respDays": 12,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. نهى فؤاد",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d38",
+   "no": "PRJ2-SAF-MAT-001",
+   "title": "اعتماد أجهزة الإنذار",
+   "disc": "سلامة",
+   "type": "Material Submittal",
+   "rev": 0,
+   "issueDate": "2026-12-08",
+   "transmittal": "TRN-2026-048",
+   "recvDate": "2026-12-09",
+   "respDays": 20,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. طارق حلمي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d39",
+   "no": "PRJ2-SAF-DWG-003",
+   "title": "تفاصيل الحواجز المقاومة للحريق",
+   "disc": "سلامة",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-08",
+   "transmittal": "TRN-2026-048",
+   "recvDate": "2026-12-09",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. أحمد الشريف",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d40",
+   "no": "PRJ2-SAF-MAT-002",
+   "title": "اعتماد طفايات الحريق",
+   "disc": "سلامة",
+   "type": "Material Submittal",
+   "rev": 0,
+   "issueDate": "2026-12-08",
+   "transmittal": "TRN-2026-048",
+   "recvDate": "2026-12-09",
+   "respDays": 20,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. سارة منصور",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d41",
+   "no": "PRJ2-ARC-MAT-004",
+   "title": "اعتماد الحجر الطبيعي للواجهات",
+   "disc": "معماري",
+   "type": "Material Submittal",
+   "rev": 0,
+   "issueDate": "2026-12-09",
+   "transmittal": "TRN-2026-049",
+   "recvDate": "2026-12-11",
+   "respDays": 19,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. نهى فؤاد",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d42",
+   "no": "PRJ2-ARC-DWG-008",
+   "title": "تفاصيل دورات المياه",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-09",
+   "transmittal": "TRN-2026-049",
+   "recvDate": "2026-12-10",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. طارق حلمي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d43",
+   "no": "PRJ2-ARC-DWG-009",
+   "title": "مخطط معماري - الدور الثالث",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-09",
+   "transmittal": "TRN-2026-049",
+   "recvDate": "2026-12-10",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. أحمد الشريف",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d44",
+   "no": "PRJ2-ARC-MAT-005",
+   "title": "اعتماد أرضيات المناطق الخارجية",
+   "disc": "معماري",
+   "type": "Material Submittal",
+   "rev": 0,
+   "issueDate": "2026-12-09",
+   "transmittal": "TRN-2026-049",
+   "recvDate": "2026-12-10",
+   "respDays": 20,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. سارة منصور",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d45",
+   "no": "PRJ2-ARC-DWG-010",
+   "title": "تفاصيل الحوائط الخارجية",
+   "disc": "معماري",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-09",
+   "transmittal": "TRN-2026-049",
+   "recvDate": "2026-12-11",
+   "respDays": 12,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. خالد العتيبي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d46",
+   "no": "PRJ2-STR-DWG-008",
+   "title": "تفاصيل فتحات الخدمات في البلاطات",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-15",
+   "transmittal": "TRN-2026-050",
+   "recvDate": "2026-12-16",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. طارق حلمي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d47",
+   "no": "PRJ2-STR-ITP-001",
+   "title": "خطة نقاط الفحص - أعمال الهيكل",
+   "disc": "إنشائي",
+   "type": "ITP",
+   "rev": 0,
+   "issueDate": "2026-12-15",
+   "transmittal": "TRN-2026-050",
+   "recvDate": "2026-12-16",
+   "respDays": 9,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. أحمد الشريف",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d48",
+   "no": "PRJ2-STR-DWG-009",
+   "title": "تفاصيل تسليح السلم - الدور الثاني",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-15",
+   "transmittal": "TRN-2026-050",
+   "recvDate": "2026-12-16",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. سارة منصور",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d49",
+   "no": "PRJ2-STR-CAL-003",
+   "title": "حساب تصميم القواعد المشتركة",
+   "disc": "إنشائي",
+   "type": "Calculation",
+   "rev": 0,
+   "issueDate": "2026-12-15",
+   "transmittal": "TRN-2026-050",
+   "recvDate": "2026-12-17",
+   "respDays": 12,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. خالد العتيبي",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  },
+  {
+   "id": "d50",
+   "no": "PRJ2-STR-DWG-010",
+   "title": "تفاصيل الخزان الأرضي",
+   "disc": "إنشائي",
+   "type": "Shop Drawing",
+   "rev": 0,
+   "issueDate": "2026-12-15",
+   "transmittal": "TRN-2026-050",
+   "recvDate": "2026-12-16",
+   "respDays": 13,
+   "respDate": "",
+   "replyRef": "",
+   "reviewer": "م. نهى فؤاد",
+   "status": "قيد المراجعة",
+   "comments": 0,
+   "holder": "الاستشاري",
+   "notes": ""
+  }
+ ]
+};
+
+</script>
+<script>
+/* ================== حالة التطبيق ================== */
+(function () {
+  'use strict';
+
+  var LS = 'dcapp.v2';
+  var state, M, storageOK = true;
+  var ui = { tab: 'dashboard', q: '', status: '', disc: '', preset: '', tlOnlyLate: false, tlAsc: false };
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return 'd' + Math.random().toString(36).slice(2, 9); }
+
+  var TABS = [
+    { id: 'dashboard', label: 'لوحة المؤشرات', short: 'اللوحة', icon: '<path d="M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z"/>' },
+    { id: 'metrics', label: 'المؤشرات', short: 'المؤشرات', icon: '<path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/>' },
+    { id: 'register', label: 'سجل المراسلات', short: 'السجل', icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>' },
+    { id: 'timeline', label: 'الخط الزمني', short: 'الزمني', icon: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a4 4 0 0 1 4 4v6"/>' },
+    { id: 'analysis', label: 'تحليل التأخير', short: 'التحليل', icon: '<path d="M12 2v20M5 8l7-6 7 6"/><path d="M5 22h14"/>' },
+    { id: 'guide', label: 'دليل الاستخدام', short: 'الدليل', icon: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h8"/>' }
+  ];
+
+  /* ================== التخزين ================== */
+  function defaultState() {
+    return {
+      rows: JSON.parse(JSON.stringify(EXAMPLE.rows)),
+      cfg: JSON.parse(JSON.stringify(EXAMPLE.cfg)),
+      isExample: true,
+      savedAt: null
+    };
+  }
+  function load() {
+    var s = null;
+    try { s = localStorage.getItem(LS); } catch (e) { storageOK = false; }
+    if (!s) return defaultState();
+    try {
+      var o = JSON.parse(s);
+      if (!o || !Array.isArray(o.rows) || !o.cfg) return defaultState();
+      o.cfg = Object.assign({}, EXAMPLE.cfg, o.cfg);
+      o.cfg.targets = Object.assign({}, EXAMPLE.cfg.targets, o.cfg.targets);
+      o.cfg.weights = Object.assign({}, EXAMPLE.cfg.weights, o.cfg.weights);
+      return o;
+    } catch (e) { return defaultState(); }
+  }
+  function save() {
+    if (!storageOK) return;
+    state.savedAt = new Date().toISOString();
+    try { localStorage.setItem(LS, JSON.stringify(state)); }
+    catch (e) { storageOK = false; }
+  }
+
+  /* ================== الحساب ================== */
+  function reportDate() { return Core.parseDate(state.cfg.reportDate || Core.todayISO()); }
+  function prevMonthEnd(ms) {
+    var d = new Date(ms);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0);
+  }
+  function recompute() {
+    var rd = reportDate();
+    M = Core.compute(state.rows, state.cfg, rd);
+    M.prevScore = state.rows.length ? Core.compute(state.rows, state.cfg, prevMonthEnd(rd)).overall : null;
+  }
+
+  /* ================== أدوات صغيرة ================== */
+  function tone(score) { return score >= 85 ? 'good' : score >= 65 ? 'warn' : 'bad'; }
+  function pct(v, d) { return v == null ? '—' : Core.fmtNum(v, d == null ? 1 : d) + '%'; }
+  function unitVal(item) {
+    if (item.actual == null) return '—';
+    return item.unit === '%' ? Core.fmtNum(item.actual, 1) + '%' : Core.fmtNum(item.actual, 2);
+  }
+  function targetVal(item) {
+    return item.unit === '%' ? Core.fmtNum(item.target, 0) + '%' : Core.fmtNum(item.target, 2);
+  }
+  function statusTag(s) {
+    var cls = s === 'معتمد' ? 'good' : s === 'مرفوض' ? 'bad' : s === 'معتمد بملاحظات' ? 'warn' : s === 'معلق' ? 'muted' : 'brand';
+    return '<span class="tag ' + cls + '">' + esc(s) + '</span>';
+  }
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f1b21;color:#fff;padding:10px 18px;border-radius:10px;z-index:200;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.3)';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 2200);
+  }
+
+  /* ================== التبويبات ================== */
+  function renderTabs() {
+    el('tabs').innerHTML = TABS.map(function (t) {
+      return '<button class="tab' + (ui.tab === t.id ? ' active' : '') + '" data-act="tab" data-tab="' + t.id + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + t.icon + '</svg>' +
+        '<span class="lbl-full">' + esc(t.label) + '</span><span class="lbl-short">' + esc(t.short) + '</span></button>';
+    }).join('');
+  }
+  function setTab(id, skipHash) {
+    if (!TABS.some(function (t) { return t.id === id; })) id = 'dashboard';
+    ui.tab = id;
+    document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+    el('panel-' + id).classList.add('active');
+    document.body.setAttribute('data-tab', id);
+    renderTabs();
+    if (!skipHash) { try { history.replaceState(null, '', '#/' + id); } catch (e) {} }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================== الرندر الرئيسي ================== */
+  function render() {
+    recompute();
+    el('brandSub').textContent = state.cfg.project + (state.cfg.client ? ' · ' + state.cfg.client : '');
+    el('phProject').textContent = state.cfg.project;
+    el('phDate').textContent = 'تاريخ التقرير: ' + Core.fmtDate(state.cfg.reportDate || Core.todayISO()) + ' · أعدّه: قسم ضبط المستندات';
+    renderTabs();
+    el('panel-dashboard').innerHTML = dashHTML();
+    el('panel-metrics').innerHTML = metricsHTML();
+    el('panel-register').innerHTML = registerHTML();
+    el('panel-timeline').innerHTML = timelineHTML();
+    el('panel-analysis').innerHTML = analysisHTML();
+    el('panel-guide').innerHTML = guideHTML();
+    el('storageWarn').innerHTML = storageOK ? '' :
+      '<div class="banner warn">المتصفح ده مش بيسمح بالحفظ التلقائي لما تفتح الملف من الجهاز. الشغل هيفضل شغال عادي، بس اعمل «تصدير نسخة» قبل ما تقفل.</div>';
+  }
+
+  /* ================== لوحة المؤشرات ================== */
+  function ringHTML(score) {
+    var r = 80, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, score));
+    var col = { good: '#167a52', warn: '#b0761a', bad: '#ad3a2c' }[tone(score)];
+    return '<div class="ring-wrap"><svg width="100%" height="100%" viewBox="0 0 190 190" preserveAspectRatio="xMidYMid meet">' +
+      '<circle cx="95" cy="95" r="' + r + '" fill="none" stroke="#eef2f4" stroke-width="16"/>' +
+      '<circle cx="95" cy="95" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="16" stroke-linecap="round" ' +
+      'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p / 100)).toFixed(1) + '"/>' +
+      '</svg><div class="ring-mid"><div class="ring-num num">' + Core.fmtNum(score, 1) + '</div><div class="ring-of">من 100</div></div></div>';
+  }
+
+  function deltaHTML() {
+    if (M.prevScore == null) return '';
+    var d = M.overall - M.prevScore;
+    if (Math.abs(d) < 0.05) return '<div class="delta">زي آخر الشهر اللي فات</div>';
+    var up = d > 0;
+    return '<div class="delta ' + (up ? 'up' : 'down') + '">' + (up ? '▲' : '▼') + ' ' + Core.fmtNum(Math.abs(d), 1) +
+      ' عن آخر الشهر اللي فات</div>';
+  }
+
+  function dashHTML() {
+    var v = Core.verdict(M.overall);
+    var c = M.counts;
+    var banner = state.isExample
+      ? '<div class="banner info no-print"><span>ده مشروع مثال بـ' + c.total + ' مستند عشان تشوف الأرقام بتتحرك. امسحه وابدأ بمشروعك في أي وقت.</span>' +
+        '<button class="btn sm" data-act="clear-all">ابدأ بمشروعي</button></div>' : '';
+
+    var measures = M.items.map(function (i) {
+      return '<div class="measure" data-act="drill" data-key="' + i.key + '">' +
+        '<div><div class="m-name">' + esc(i.ar) + '</div>' +
+        '<div class="m-sub">الهدف ' + targetVal(i) + ' · الوزن ' + i.weight + '%</div>' +
+        '<div class="bar"><i style="width:' + Math.max(2, i.score).toFixed(0) + '%;background:' +
+          ({ good: '#167a52', warn: '#b0761a', bad: '#ad3a2c' }[tone(i.score)]) + '"></i></div></div>' +
+        '<div class="m-actual num">' + unitVal(i) + '<small>الفعلي</small></div>' +
+        '<div><span class="chip ' + tone(i.score) + ' num">' + Core.fmtNum(i.score, 0) + '</span></div>' +
+        '</div>';
+    }).join('');
+
+    return banner +
+      '<div class="hero">' +
+        '<div class="card score-card">' + ringHTML(M.overall) +
+          '<div class="verdict">' + esc(v.label) + '</div>' +
+          '<div class="verdict-text">' + esc(v.text) + '</div>' + deltaHTML() +
+        '</div>' +
+        '<div class="card measures">' + measures + '</div>' +
+      '</div>' +
+      '<div class="kpis">' +
+        kpi(c.total, 'مستندات مسجلة', false) +
+        kpi(c.open, 'مفتوحة', false) +
+        kpi(c.overdue, 'متأخرة النهارده', true) +
+        kpi(c.transmittals, 'إرساليات', false) +
+        kpi(c.badTransmittals, 'إرساليات متعثرة', true) +
+        kpi(c.clean, 'معتمدة نظيفة', false) +
+      '</div>' +
+      '<div class="card chart-card">' +
+        '<div class="card-h"><h3>الاتجاه الشهري</h3><span class="sub">آخر 5 شهور على شهر إصدار المستند</span></div>' +
+        '<div class="chart-body">' + chartHTML(M.monthly) + '</div>' +
+        '<div class="chart-legend"><span><i style="background:#cfe0e4"></i>مستندات صادرة</span>' +
+          '<span><i style="background:#0d4f5c"></i>نسبة الرد في الوقت</span></div>' +
+      '</div>' +
+      '<p class="note" style="margin-top:14px">الدرجة دي بتتحسب من ' + c.total + ' مستند: ' + c.closed +
+        ' رجع لهم رد، و' + c.open + ' لسه مفتوحين (' + c.suspended + ' منهم معلّق ومستبعد من المتأخر).</p>';
+  }
+
+  function kpi(v, label, alert) {
+    return '<div class="kpi' + (alert && v > 0 ? ' alert' : '') + '"><b class="num">' + Core.fmtNum(v, 0) + '</b><span>' + esc(label) + '</span></div>';
+  }
+
+  function chartHTML(months) {
+    var W = 660, H = 210, L = 34, R = 34, T = 24, B = 26;
+    var plotW = W - L - R, plotH = H - T - B;
+    var maxC = Math.max.apply(null, months.map(function (m) { return m.count; }).concat([1]));
+    var step = plotW / months.length;
+    var bw = Math.min(44, step * 0.42);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" role="img" aria-label="الاتجاه الشهري">';
+    [0, 0.5, 1].forEach(function (g) {
+      var y = T + plotH * g;
+      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="#eef2f4" stroke-width="1"/>';
+    });
+    months.forEach(function (m, i) {
+      var x = L + i * step + step / 2;
+      var h = plotH * (m.count / maxC);
+      var y = T + plotH - h;
+      s += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) +
+        '" height="' + Math.max(0, h).toFixed(1) + '" rx="5" fill="#cfe0e4"/>';
+      if (m.count) s += '<text x="' + x.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#64798a">' + m.count + '</text>';
+      s += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="#64798a">' + esc(m.label) + '</text>';
+    });
+    var pts = [];
+    months.forEach(function (m, i) {
+      if (m.onTimePct == null) return;
+      var x = L + i * step + step / 2;
+      var y = T + plotH - (m.onTimePct / 100) * plotH;
+      pts.push({ x: x, y: y, v: m.onTimePct });
+    });
+    if (pts.length > 1) {
+      s += '<polyline points="' + pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') +
+        '" fill="none" stroke="#0d4f5c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    pts.forEach(function (p) {
+      s += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="#fff" stroke="#0d4f5c" stroke-width="2.2"/>';
+      s += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 10).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#0d4f5c">' + Core.fmtNum(p.v, 0) + '%</text>';
+    });
+    s += '<text x="' + L + '" y="' + (T - 8) + '" font-size="10.5" fill="#94a6b0">عدد المستندات</text>';
+    s += '</svg>';
+    return s;
+  }
+
+  /* ================== المؤشرات ================== */
+  function metricsHTML() {
+    var rows = M.items.map(function (i) {
+      return '<tr>' +
+        '<td><b>' + esc(i.ar) + '</b><div class="hint" style="max-width:330px">' + esc(i.def) + '</div></td>' +
+        '<td><input type="number" step="1" min="0" max="100" value="' + i.weight + '" data-act="cfg" data-kind="weight" data-key="' + i.key + '" style="width:70px"></td>' +
+        '<td><input type="number" step="' + (i.unit === '%' ? '1' : '0.1') + '" min="0" value="' + i.target + '" data-act="cfg" data-kind="target" data-key="' + i.key + '" style="width:76px">' +
+          '<div class="hint">' + (i.unit === '%' ? 'نسبة %' : 'رقم') + '</div></td>' +
+        '<td class="num"><b>' + unitVal(i) + '</b></td>' +
+        '<td><span class="chip ' + tone(i.score) + ' num">' + Core.fmtNum(i.score, 1) + '</span></td>' +
+        '<td class="num">' + Core.fmtNum(i.contribution, 1) + '</td>' +
+        '<td>' + (i.score >= 100 ? '<span class="tag good">في الهدف</span>' : i.score >= 70 ? '<span class="tag warn">قريب</span>' : '<span class="tag bad">بعيد</span>') + '</td>' +
+        '</tr>';
+    }).join('');
+    var wsum = M.items.reduce(function (s, i) { return s + i.weight; }, 0);
+
+    return '<div class="card"><div class="card-h"><h3>المؤشرات الخمسة</h3><span class="sub">كل رقم محسوب من السجل — اللي بتعدّله هنا الهدف والوزن بس</span></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>المؤشر</th><th>الوزن %</th><th>الهدف</th><th>الفعلي</th><th>الدرجة</th><th>المساهمة</th><th>الموقف</th></tr></thead>' +
+      '<tbody>' + rows +
+      '<tr style="background:#f7fafb"><td><b>الدرجة النهائية</b></td><td class="num"><b>' + wsum + '</b></td><td>—</td><td>—</td>' +
+      '<td><span class="chip ' + tone(M.overall) + ' num">' + Core.fmtNum(M.overall, 1) + '</span></td>' +
+      '<td class="num"><b>' + Core.fmtNum(M.overall, 1) + '</b></td><td>' + (Math.round(wsum) === 100 ? '<span class="tag good">الأوزان مضبوطة</span>' : '<span class="tag warn">مجموع الأوزان ' + wsum + '</span>') + '</td></tr>' +
+      '</tbody></table></div></div>' +
+
+      '<div class="grid-2" style="margin-top:14px">' +
+      '<div class="card"><div class="card-h"><h3>الأرقام الخام اللي الدرجة مبنية عليها</h3></div><div class="card-pad">' +
+        rawStat('إجمالي المستندات المسجلة', M.counts.total) +
+        rawStat('مستندات اترد عليها', M.counts.closed) +
+        rawStat('منها اتردت في وقتها', M.counts.onTime) +
+        rawStat('مستندات مفتوحة (غير معلّقة)', M.counts.liveOpen) +
+        rawStat('منها متأخرة على تاريخ التقرير', M.counts.overdue) +
+        rawStat('إجمالي أرقام الإصدارات', M.counts.revisions) +
+        rawStat('عدد الإرساليات', M.counts.transmittals) +
+        rawStat('إرساليات فيها مستند مرفوض', M.counts.badTransmittals) +
+        rawStat('معتمدة من غير تعليقات', M.counts.clean) +
+        rawStat('متوسط الإصدارات لكل مستند', Core.fmtNum(M.items[2].actual, 2)) +
+      '</div></div>' +
+      '<div class="card"><div class="card-h"><h3>المعادلات مكتوبة</h3></div><div class="card-pad prose" style="font-size:13px;line-height:1.9">' +
+        '<p><b>الرد في الوقت</b> = عدد المستندات اللي ردها وصل في تاريخ الاستحقاق أو قبله ÷ عدد المستندات اللي رجع لها رد.</p>' +
+        '<p><b>المتأخر</b> = المستندات المفتوحة اللي فات استحقاقها النهارده ÷ المستندات المفتوحة غير المعلّقة. (المعلّق مستبعد بالكامل — مش متأخر ومش داخل في القاعدة.)</p>' +
+        '<p><b>متوسط الإصدارات</b> = مجموع أرقام الإصدار ÷ عدد المستندات.</p>' +
+        '<p><b>دقة الإرساليات</b> = 1 − (إرساليات فيها مستند مرفوض ÷ عدد الإرساليات).</p>' +
+        '<p><b>معتمد من أول مرة</b> = مستندات حالتها «معتمد» وعدد تعليقاتها صفر ÷ المستندات اللي رجع لها رد.</p>' +
+        '<p style="color:#64798a">كل مؤشر بياخد درجة 0–100: لو حقق الهدف أو عدّاه = 100، ولو بعيد = نسبة من الهدف. الدرجة النهائية = مجموع (الوزن × الدرجة) ÷ مجموع الأوزان.</p>' +
+      '</div></div></div>' +
+      '<div class="card" style="margin-top:14px"><div class="card-h"><h3>إعدادات الحساب</h3></div><div class="card-pad">' +
+        '<div class="form-grid">' +
+        '<div class="fld"><label>تاريخ التقرير</label><input type="date" value="' + esc(state.cfg.reportDate || Core.todayISO()) + '" data-act="cfg" data-kind="reportDate"></div>' +
+        '<div class="fld"><label>المدة التعاقدية الافتراضية (يوم)</label><input type="number" min="1" value="' + state.cfg.contractDays + '" data-act="cfg" data-kind="contractDays"></div>' +
+        '</div><div class="hint">تاريخ التقرير هو «النهارده» في حساب المتأخر. سيبه على تاريخ اليوم وبيتحدث لوحده.</div>' +
+        '<button class="btn sm" data-act="reset-targets" style="margin-top:10px">رجّع الأهداف والأوزان الأصلية</button>' +
+      '</div></div>';
+  }
+
+  function rawStat(label, v) {
+    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eef2f4;font-size:13.5px">' +
+      '<span style="color:#64798a">' + esc(label) + '</span><b class="num">' + v + '</b></div>';
+  }
+
+  /* ================== سجل المراسلات ================== */
+  function matchPreset(d, p) {
+    if (!p) return true;
+    if (p === 'overdue') return d.overdueNow && d.status !== 'معلق';
+    if (p === 'late') return d.late > 0;
+    if (p === 'rejected') return d.status === 'مرفوض';
+    if (p === 'clean') return d.status === 'معتمد' && d.comments === 0;
+    if (p === 'open') return d.open;
+    return true;
+  }
+  function filteredDocs() {
+    var q = ui.q.trim().toLowerCase();
+    return M.docs.filter(function (d) {
+      if (ui.status && d.status !== ui.status) return false;
+      if (ui.disc && d.disc !== ui.disc) return false;
+      if (!matchPreset(d, ui.preset)) return false;
+      if (!q) return true;
+      return (d.no + ' ' + d.title + ' ' + d.reviewer + ' ' + d.transmittal + ' ' + d.holder).toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      return (b._issue || 0) - (a._issue || 0) || (a.no > b.no ? 1 : -1);
+    });
+  }
+
+  function registerHTML() {
+    var docs = filteredDocs();
+    var presetLabel = { overdue: 'متأخرة النهارده', late: 'فيها تأخير', rejected: 'مرفوضة', clean: 'معتمدة نظيفة', open: 'مفتوحة' }[ui.preset];
+
+    var body = docs.map(function (d) {
+      var lateTag = d.late > 0 ? '<span class="tag bad num" style="margin-inline-start:6px">+' + d.late + '</span>' : '';
+      return '<tr class="clickable" data-act="edit" data-id="' + d.id + '">' +
+        '<td class="td-main">' + esc(d.no) + '</td>' +
+        '<td data-label="الموضوع" class="wrap-cell">' + esc(d.title) + '</td>' +
+        '<td data-label="التخصص">' + esc(d.disc) + '</td>' +
+        '<td data-label="النوع" class="td-hide">' + esc(d.type) + '</td>' +
+        '<td data-label="الإصدار" class="num">' + d.rev + '</td>' +
+        '<td data-label="تاريخ الإصدار" class="td-hide">' + Core.fmtDate(d.issueDate) + '</td>' +
+        '<td data-label="الإرسالية">' + esc(d.transmittal) + '</td>' +
+        '<td data-label="استلام الطرف">' + Core.fmtDate(d.recvDate) + '</td>' +
+        '<td data-label="الاستحقاق">' + Core.fmtDate(d.dueDate) + '</td>' +
+        '<td data-label="الرد">' + (d.respDate ? Core.fmtDate(d.respDate) : '<span style="color:#94a6b0">لسه</span>') + lateTag + '</td>' +
+        '<td data-label="الحالة">' + statusTag(d.status) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    var opt = function (arr, cur) {
+      return arr.map(function (v) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+    };
+
+    return '<div class="card">' +
+      '<div class="toolbar no-print">' +
+        '<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+          '<input type="text" id="q" placeholder="ابحث برقم المستند أو الموضوع…" value="' + esc(ui.q) + '" data-act="q"></div>' +
+        '<select data-act="fstatus" style="width:auto"><option value="">كل الحالات</option>' + opt(Core.STATUSES, ui.status) + '</select>' +
+        '<select data-act="fdisc" style="width:auto"><option value="">كل التخصصات</option>' + opt(Core.DISCIPLINES, ui.disc) + '</select>' +
+        '<div class="spacer" style="flex:1"></div>' +
+        '<button class="btn primary" data-act="add">+ مستند جديد</button>' +
+      '</div>' +
+      (ui.preset || ui.q ? '<div class="toolbar no-print" style="border-top:0;padding-top:0"><span class="tag brand">' +
+        esc(presetLabel || 'بحث') + ' · ' + docs.length + ' مستند</span><button class="btn sm ghost" data-act="clear-filter">إلغاء الفلتر</button></div>' : '') +
+      '<div class="table-wrap"><table class="cards reg"><thead><tr>' +
+        '<th>رقم المستند</th><th>الموضوع</th><th>التخصص</th><th>النوع</th><th>الإصدار</th><th>تاريخ الإصدار</th>' +
+        '<th>الإرسالية</th><th>استلام الطرف</th><th>الاستحقاق</th><th>الرد</th><th>الحالة</th>' +
+      '</tr></thead><tbody>' + (body || '<tr><td colspan="11" style="text-align:center;color:#64798a;padding:26px">مفيش مستندات مطابقة. جرّب تمسح الفلتر.</td></tr>') +
+      '</tbody></table></div>' +
+      '<div class="card-h" style="border-top:1px solid #eef2f4;border-bottom:0;justify-content:space-between">' +
+        '<span class="sub">' + docs.length + ' من ' + M.docs.length + ' مستند · اضغط على أي صف للتعديل</span>' +
+        '<span class="sub">آخر حفظ: ' + (state.savedAt ? new Date(state.savedAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '—') + '</span>' +
+      '</div></div>';
+  }
+
+  /* ================== محرر المستند ================== */
+  function fieldOpts(arr, cur) {
+    var out = arr.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; });
+    if (cur && arr.indexOf(cur) < 0) out.unshift('<option selected>' + esc(cur) + '</option>');
+    return out.join('');
+  }
+
+  function openEditor(id) {
+    var d = id ? M.docs.filter(function (x) { return x.id === id; })[0] : null;
+    var r = d ? state.rows.filter(function (x) { return x.id === id; })[0] : null;
+    var isNew = !r;
+    var v = r || { no: '', title: '', disc: 'إنشائي', type: 'Shop Drawing', rev: 0, issueDate: Core.todayISO(), transmittal: '', recvDate: '', respDays: state.cfg.contractDays || 14, respDate: '', replyRef: '', reviewer: '', status: 'قيد المراجعة', comments: 0, holder: 'الاستشاري', notes: '' };
+
+    el('modalRoot').innerHTML =
+      '<div class="overlay" data-act="overlay"><div class="sheet">' +
+      '<div class="sheet-h"><h3>' + (isNew ? 'مستند جديد' : 'تعديل ' + esc(v.no)) + '</h3>' +
+        '<button class="icon-btn" data-act="close" title="إغلاق">✕</button></div>' +
+      '<div class="sheet-b"><div class="form-grid">' +
+        fld('رقم المستند', '<input type="text" id="f-no" value="' + esc(v.no) + '" placeholder="PRJ-STR-DWG-001">', true) +
+        fld('الموضوع', '<input type="text" id="f-title" value="' + esc(v.title) + '">', true) +
+        fld('التخصص', '<select id="f-disc">' + fieldOpts(Core.DISCIPLINES, v.disc) + '</select>') +
+        fld('النوع', '<select id="f-type">' + fieldOpts(Core.TYPES, v.type) + '</select>') +
+        fld('الإصدار (رقم)', '<input type="number" min="0" step="1" id="f-rev" value="' + v.rev + '">') +
+        fld('تاريخ الإصدار', '<input type="date" id="f-issue" value="' + esc(v.issueDate) + '">') +
+        fld('رقم الإرسالية', '<input type="text" id="f-tr" value="' + esc(v.transmittal) + '" placeholder="TRN-2026-051">') +
+        fld('تاريخ استلام الطرف الآخر', '<input type="date" id="f-recv" value="' + esc(v.recvDate) + '">') +
+        fld('مدة الرد المقررة (يوم)', '<input type="number" min="0" step="1" id="f-days" value="' + v.respDays + '">') +
+        fld('تاريخ استلام الرد', '<input type="date" id="f-resp" value="' + esc(v.respDate) + '">') +
+        '<div class="full"><div class="calc-line" id="calcLine"></div></div>' +
+        fld('مرجع الرد', '<input type="text" id="f-ref" value="' + esc(v.replyRef) + '" placeholder="SC-140/2026">') +
+        fld('المراجع', '<input type="text" id="f-reviewer" value="' + esc(v.reviewer) + '">') +
+        fld('الحالة', '<select id="f-status">' + fieldOpts(Core.STATUSES, v.status) + '</select>') +
+        fld('عدد التعليقات', '<input type="number" min="0" step="1" id="f-comments" value="' + v.comments + '">') +
+        fld('الطرف المحتجز', '<select id="f-holder">' + fieldOpts(Core.PARTIES, v.holder) + '</select>') +
+        fld('ملاحظات', '<input type="text" id="f-notes" value="' + esc(v.notes) + '">') +
+      '</div></div>' +
+      '<div class="sheet-f">' +
+        '<button class="btn primary" data-act="save" data-id="' + (isNew ? '' : esc(v.id)) + '">حفظ</button>' +
+        (isNew ? '' : '<button class="btn" data-act="del" data-id="' + esc(v.id) + '" style="color:#ad3a2c">حذف</button>') +
+        '<div class="spacer" style="flex:1"></div>' +
+        '<button class="btn ghost" data-act="close">إلغاء</button>' +
+      '</div></div></div>';
+
+    el('modalRoot').querySelectorAll('input,select').forEach(function (i) { i.addEventListener('input', updateCalc); });
+    updateCalc();
+    var first = el('f-no'); if (first) first.focus();
+  }
+
+  function fld(label, input, full) {
+    return '<div class="fld' + (full ? ' full' : '') + '"><label>' + esc(label) + '</label>' + input + '</div>';
+  }
+
+  function updateCalc() {
+    var g = function (id) { var e = el(id); return e ? e.value : ''; };
+    var recv = Core.parseDate(g('f-recv'));
+    var days = Core.num(g('f-days')) || 0;
+    var resp = Core.parseDate(g('f-resp'));
+    var due = recv != null ? Core.addDays(recv, days) : null;
+    var line = el('calcLine');
+    if (!line) return;
+    if (due == null) { line.textContent = 'اكتب تاريخ استلام الطرف الآخر والمدة، والاستحقاق هيتحسب لوحده.'; return; }
+    var end = resp != null ? resp : reportDate();
+    var late = Math.max(0, Math.round((end - due) / Core.DAY));
+    var held = Math.round((end - recv) / Core.DAY);
+    line.innerHTML = 'الاستحقاق: <b>' + Core.fmtDate(Core.iso(due)) + '</b> · الاحتجاز: <b>' + held + ' يوم</b> · ' +
+      (late > 0 ? 'التأخير: <b style="color:#ad3a2c">' + late + ' يوم</b>' : '<b style="color:#167a52">في الوقت</b>');
+  }
+
+  function readForm() {
+    var g = function (id) { var e = el(id); return e ? e.value.trim() : ''; };
+    var recv = g('f-recv'), days = Core.num(g('f-days'));
+    var due = recv && days != null ? Core.iso(Core.addDays(Core.parseDate(recv), days)) : '';
+    return {
+      no: g('f-no'), title: g('f-title'), disc: g('f-disc'), type: g('f-type'),
+      rev: Core.num(g('f-rev')) || 0, issueDate: g('f-issue'), transmittal: g('f-tr'),
+      recvDate: recv, respDays: days == null ? state.cfg.contractDays : days, dueDate: due,
+      respDate: g('f-resp'), replyRef: g('f-ref'), reviewer: g('f-reviewer'),
+      status: g('f-status'), comments: Core.num(g('f-comments')) || 0,
+      holder: g('f-holder'), notes: g('f-notes')
+    };
+  }
+
+  function saveDoc(id) {
+    var v = readForm();
+    if (!v.no) { toast('رقم المستند مطلوب'); return; }
+    var dup = state.rows.some(function (x) { return x.no === v.no && x.id !== id; });
+    if (dup) { toast('رقم المستند ده موجود بالفعل'); return; }
+    if (id) {
+      state.rows = state.rows.map(function (x) { return x.id === id ? Object.assign({}, v, { id: id }) : x; });
+    } else {
+      state.rows = state.rows.concat([Object.assign({}, v, { id: uid() })]);
+      state.isExample = false;
+    }
+    closeModal(); save(); render(); toast('اتحفظ');
+  }
+
+  function deleteDoc(id) {
+    if (!confirm('تحذف المستند ده من السجل؟')) return;
+    state.rows = state.rows.filter(function (x) { return x.id !== id; });
+    state.isExample = false;
+    closeModal(); save(); render(); toast('اتحذف');
+  }
+
+  function closeModal() { el('modalRoot').innerHTML = ''; }
+
+  /* ================== الخط الزمني ================== */
+  function timelineHTML() {
+    var evs = M.timeline.filter(function (e) { return ui.tlOnlyLate ? (e.gap || 0) >= 14 || e.doc.late > 0 : true; });
+    evs = evs.slice().sort(function (a, b) { return ui.tlAsc ? a.date - b.date : b.date - a.date; });
+    var rows = evs.slice(0, 400).map(function (e) {
+      var g = e.gap;
+      var cls = g == null ? 'ok' : g > 14 ? 'long' : g >= 8 ? 'mid' : 'ok';
+      var dot = e.kind === 'إصدار' ? '#64798a' : e.kind === 'رد' ? '#167a52' : e.kind === 'مفتوح' ? '#ad3a2c' : '#0d4f5c';
+      return '<tr class="tl-row' + (cls === 'long' ? ' long-row' : '') + '" data-act="edit" data-id="' + e.doc.id + '" style="cursor:pointer">' +
+        '<td class="num">' + Core.fmtDate(Core.iso(e.date)) + '</td>' +
+        '<td><b>' + esc(e.doc.no) + '</b></td>' +
+        '<td class="tl-kind"><span class="tl-dot" style="background:' + dot + '"></span>' + esc(e.kind) + '</td>' +
+        '<td>' + (g == null ? '<span style="color:#94a6b0">—</span>' : '<span class="tl-gap ' + cls + ' num">' + g + ' يوم</span>') + '</td>' +
+        '<td>' + esc(e.party) + '</td>' +
+        '<td style="color:#64798a">' + esc(e.ref) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    var longCount = M.timeline.filter(function (e) { return (e.gap || 0) > 14; }).length;
+    return '<div class="banner info no-print"><span>كل حدث في السجل بالتاريخ، وبين كل حدث واللي قبله في نفس المستند.</span>' +
+      '<span class="tag bad" style="margin-inline-start:auto">' + longCount + ' احتجاز أطول من 14 يوم</span></div>' +
+      '<div class="card">' +
+      '<div class="toolbar no-print">' +
+        '<label class="field" style="gap:6px;cursor:pointer"><input type="checkbox" data-act="tl-only" ' + (ui.tlOnlyLate ? 'checked' : '') + ' style="width:auto"> الاحتجازات الطويلة والتأخير بس</label>' +
+        '<div class="spacer" style="flex:1"></div>' +
+        '<button class="btn sm" data-act="tl-order">' + (ui.tlAsc ? 'الأحدث أولاً' : 'الأقدم أولاً') + '</button>' +
+      '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المستند</th><th>الحدث</th><th>من الحدث السابق</th><th>الطرف</th><th>المرجع</th></tr></thead>' +
+      '<tbody>' + (rows || '<tr><td colspan="6" style="text-align:center;color:#64798a;padding:26px">مفيش أحداث.</td></tr>') + '</tbody></table></div>' +
+      '<div class="card-h" style="border-top:1px solid #eef2f4;border-bottom:0"><span class="sub">' + evs.length + ' حدث · الأحمر احتجاز أطول من 14 يوم، الأصفر من 8 لـ14</span></div>' +
+      '</div>';
+  }
+
+  /* ================== تحليل التأخير ================== */
+  function analysisHTML() {
+    var parties = M.byParty.filter(function (p) { return p.held > 0 || p.docs > 0; });
+    var maxLate = Math.max.apply(null, parties.map(function (p) { return p.late; }).concat([1]));
+    var totalLate = parties.reduce(function (s, p) { return s + p.late; }, 0);
+
+    var partyRows = parties.map(function (p) {
+      var col = p.party.indexOf('نحن') === 0 ? '#c9922f' : p.party === 'المالك' ? '#0d4f5c' : '#11697a';
+      return '<div class="party-row">' +
+        '<div><b>' + esc(p.party) + '</b><div class="hint">' + p.docs + ' مستند · احتجاز كلي ' + p.held + ' يوم</div></div>' +
+        '<div class="party-bar"><i style="width:' + Math.max(2, (p.late / maxLate) * 100).toFixed(0) + '%;background:' + col + '"></i></div>' +
+        '<div class="num" style="text-align:left"><b>' + p.late + '</b> <span style="font-size:11px;color:#64798a">يوم تأخير</span></div>' +
+        '</div>';
+    }).join('');
+
+    var longest = M.longest.map(function (d, i) {
+      return '<tr><td class="num">' + (i + 1) + '</td><td><b>' + esc(d.no) + '</b><div class="hint">' + esc(d.title) + '</div></td>' +
+        '<td>' + esc(d.transmittal) + '<div class="hint">' + Core.fmtDate(d.issueDate) + '</div></td>' +
+        '<td>' + Core.fmtDate(d.dueDate) + '</td>' +
+        '<td>' + (d.respDate ? Core.fmtDate(d.respDate) : '<span class="tag muted">لسه</span>') + '</td>' +
+        '<td><span class="tag bad num">' + d.late + ' يوم</span></td>' +
+        '<td>' + esc(d.holder) + '</td></tr>';
+    }).join('');
+
+    var closed = M.counts.closed;
+    var within = M.counts.onTime;
+    var compliance = closed ? (within / closed) * 100 : 0;
+    var top = parties[0];
+    var firstIssue = state.rows.map(function (r) { return r.issueDate; }).filter(Boolean).sort()[0];
+
+    var claimParas = [];
+    claimParas.push('<p>من ' + Core.fmtDate(firstIssue) + ' إلى ' + Core.fmtDate(state.cfg.reportDate || Core.todayISO()) +
+      '، سُجّل تأخير إجمالي <b>' + M.extra.lateDays + ' يوم</b> على <b>' + M.counts.total + ' مستند</b>، منها <b>' +
+      M.extra.claimableDays + ' يوم</b> احتجاز عند أطراف خارجية، و<b>' + M.extra.internalDays +
+      ' يوم</b> احتجاز داخلي عندنا مستبعد من المطالبة.</p>');
+    if (top) {
+      var lateList = M.byParty.filter(function (p) { return p.late > 0; }).map(function (p) {
+        return esc(p.party) + ' ' + p.late + ' يوم';
+      });
+      var longestLine = '';
+      if (M.longest[0]) {
+        longestLine = ' وأطول احتجاز مسجّل <b>' + M.longest[0].late + ' يوم</b> على المستند <b>' + esc(M.longest[0].no) +
+          '</b> (إرسالية ' + esc(M.longest[0].transmittal) + ' بتاريخ ' + Core.fmtDate(M.longest[0].issueDate) + ').';
+      }
+      claimParas.push('<p>من أصل <b>' + M.extra.claimableDays + ' يوم</b> قابلة للمطالبة: ' +
+        lateList.join('، ') + '.' + longestLine + '</p>');
+    }
+    claimParas.push('<p>نسبة الالتزام بالمدة التعاقدية <b>' + Core.fmtNum(compliance, 0) + '%</b> (' + within + ' من ' + closed +
+      ' مستند ردّها وصل في المدة).</p>');
+    claimParas.push('<p style="color:#64798a;font-size:12.5px">كل تاريخ في الحزمة دي مبني على إرسالية مرقّمة ورد موثّق، مفيش تاريخ مُعاد بناؤه بعد الواقعة.</p>');
+    var claim = claimParas.join('');
+
+    return '<div class="stat4">' +
+        '<div class="stat"><b class="num">' + M.extra.lateDays + '</b><span>إجمالي أيام التأخير</span></div>' +
+        '<div class="stat"><b class="num" style="color:#ad3a2c">' + M.extra.claimableDays + '</b><span>أيام قابلة للمطالبة</span></div>' +
+        '<div class="stat"><b class="num" style="color:#c9922f">' + M.extra.internalDays + '</b><span>أيام داخلية (مستبعدة)</span></div>' +
+        '<div class="stat"><b class="num">' + Core.fmtNum(M.extra.avgHeld, 0) + '</b><span>متوسط الاحتجاز (يوم)</span></div>' +
+      '</div>' +
+      '<p class="hint" style="margin:8px 2px 0;line-height:1.7"><b>الاحتجاز</b> = كل وقت الانتظار من استلام المستند عند الطرف لحد ما رجع منه. <b>التأخير</b> = الأيام اللي بعد تاريخ الاستحقاق بس. الأرقام فوق والتحليل تحت كلها على أساس أيام التأخير، والمطالبة بتتبنى عليها، ومفيش خلط بين الاثنين.</p>' +
+
+      '<div class="grid-2" style="margin-top:14px">' +
+        '<div class="card"><div class="card-h"><h3>أيام التأخير المنسوبة لكل طرف</h3><span class="sub">' + totalLate + ' يوم إجمالاً</span></div>' +
+          '<div class="card-pad">' + partyRows +
+          '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #eef2f4;font-size:12.5px">' +
+            '<span style="color:#64798a">المطالبة مبنية على أيام التأخير بعد استبعاد الأيام الداخلية</span>' +
+            '<b class="num">' + M.extra.claimableDays + ' يوم</b></div></div></div>' +
+        '<div class="card"><div class="card-h"><h3>الالتزام بالمدة التعاقدية</h3></div><div class="card-pad">' +
+          '<div style="display:flex;align-items:baseline;gap:8px"><div style="font-size:40px;font-weight:800" class="num">' + Core.fmtNum(compliance, 0) + '%</div>' +
+          '<div style="color:#64798a;font-size:13px">' + within + ' من ' + closed + ' مستند ردّها وصل في المدة</div></div>' +
+          '<div class="bar" style="height:8px;margin-top:10px"><i style="width:' + Math.max(2, compliance).toFixed(0) + '%;background:#167a52"></i></div>' +
+          '<p class="note warn" style="margin-top:14px">الأيام اللي احتجزناها إحنا (' + M.extra.internalDays + ' يوم) مكتوبة هنا صريحة ومستبعدة من أي مطالبة. ده اللي بيخلي باقي الأرقام تصدّق.</p>' +
+          '<p class="note" style="margin-top:10px">المستندات المعلّقة بتظهر في الخط الزمني وفي الأيام المحتجزة، بس مش داخلة في مؤشر «المتأخر» في لوحة المؤشرات.</p>' +
+        '</div></div>' +
+      '</div>' +
+
+      '<div class="card" style="margin-top:14px"><div class="card-h"><h3>أطول 5 احتجازات — بمراجعها</h3></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>#</th><th>المستند</th><th>الإرسالية</th><th>الاستحقاق</th><th>الرد</th><th>التأخير</th><th>المحتجز</th></tr></thead><tbody>' +
+        (longest || '<tr><td colspan="7" style="text-align:center;color:#64798a;padding:24px">مفيش تأخير مسجّل.</td></tr>') +
+        '</tbody></table></div></div>' +
+
+      '<div class="card" style="margin-top:14px"><div class="card-h"><h3>فقرات جاهزة للمطالبة</h3>' +
+        '<button class="btn sm no-print" data-act="copy-claim" style="margin-inline-start:auto">نسخ</button></div>' +
+        '<div class="card-pad"><div class="claim-box" id="claimText">' + claim + '</div>' +
+        '<p class="hint" style="margin-top:8px">الأرقام دي بتتحدث لوحدها مع أي تاريخ بتغيّره في السجل. راجعها قبل ما تحطها في خطاب.</p></div></div>';
+  }
+
+  /* ================== الدليل ================== */
+  function guideHTML() {
+    return '<div class="card"><div class="card-pad prose">' +
+      '<h3>إيه ده؟</h3>' +
+      '<p>تطبيق واحد فيه الفكرتين: بتسجل المراسلات مرة واحدة في «سجل المراسلات»، وبيطلع منه حاجتين على طول: <b>مؤشر صحة ضبط المستندات</b> (رقم واحد من 5 مؤشرات) و<b>حزمة إثبات التأخير</b> (كل يوم انتظار منسوب لطرف بمرجعه).</p>' +
+      '<p>مفيش سيرفر ومفيش حساب. الملف بيفتح من المتصفح على اللابتوب أو الموبايل، والشغل بيتحفظ على الجهاز نفسه — يعني يفتح في مقابلة من غير إنترنت.</p>' +
+
+      '<h3>إزاي تبدأ في 5 دقايق</h3>' +
+      '<ul>' +
+      '<li>افتح «سجل المراسلات» → <b>+ مستند جديد</b>، أو امسح بيانات المثال من اللوحة وابدأ بمشروعك.</li>' +
+      '<li>اللي بتدخله: رقم المستند، الموضوع، التخصص، النوع، الإصدار، تاريخ الإصدار، رقم الإرسالية، تاريخ استلام الطرف الآخر، مدة الرد المقررة، تاريخ استلام الرد، الحالة، عدد التعليقات، والطرف المحتجز.</li>' +
+      '<li>تاريخ الاستحقاق بيتحسب لوحده (استلام + مدة الرد). مش محتاج تحسبه بإيدك.</li>' +
+      '<li>كل ما تدخل تاريخ رد، الأرقام في اللوحة والتحليل بتتغير في نفس اللحظة.</li>' +
+      '</ul>' +
+
+      '<h3>المؤشرات الخمسة — كل واحد بيمسك إيه</h3>' +
+      '<ul>' +
+      '<li><b>الردود في وقتها:</b> هل الشغل بيرجع في المدة؟ ده أسرع رقم يبان فيه لو طرف بيسحب.</li>' +
+      '<li><b>المتأخر الآن:</b> الحاجات اللي فات استحقاقها ولسه معلقة — ده الرقم اللي بتحركه بكرة الصبح.</li>' +
+      '<li><b>عدد الإصدارات:</b> لو المتوسط عالي، معناها المستندات بترجع تتعاد، وده فاقد وقت وفلوس.</li>' +
+      '<li><b>دقة الإرساليات:</b> إرسالية فيها مستند مرفوض = إرسالية متعثرة. بيمسك جودة التجميع قبل الإرسال.</li>' +
+      '<li><b>معتمد من أول مرة:</b> نسبة الشغل اللي عدّى نظيف. أقل رقم في المثال (43%) وده أصدق مؤشر على جودة الإدخال.</li>' +
+      '</ul>' +
+
+      '<h3>الفرق بين الاحتجاز والتأخير</h3>' +
+      '<p>الاحتجاز = كل وقت الانتظار من استلام المستند عند الطرف لحد ما رجع منه. التأخير = الأيام اللي بعد تاريخ الاستحقاق بس. المؤشرات والمطالبة بيتحسبوا على أيام التأخير، والاحتجاز بيتعرض جنبها عشان تشوف كل طرف قعد كام يوم في إيده. الرقمين صح، بس مينفعش يتحسبوا على بعض.</p>' +
+
+      '<h3>إيه اللي بيخلي الإدخال يصمد</h3>' +
+      '<ul>' +
+      '<li><b>سجّل في وقته.</b> التاريخ اللي بيتكتب بعد الواقعة بشهر مش دليل، حتى لو صح.</li>' +
+      '<li><b>كل صف له إرسالية مرقّمة.</b> الرقم والتاريخ هما اللي بيربطوا المستند بالواقعة.</li>' +
+      '<li><b>مين استلم ومين رد.</b> الاسم والمرجع في خانة المراجع ومرجع الرد، مش «حد رد».</li>' +
+      '<li><b>لو تاريخ ناقص، سيب الخانة فاضية</b> واكتب في الملاحظات إنه ناقص ومحتاج تأكيد. متخمّنش تاريخ وخلاص.</li>' +
+      '<li><b>أيامنا إحنا تتكتب.</b> أي تأخير سببه داخلي يتسجل بنفس الدقة، لأنه هو اللي بيخلي باقي الأرقام تُصدَّق.</li>' +
+      '</ul>' +
+
+      '<h3>الفقرة اللي تقولها في المقابلة</h3>' +
+      '<div class="quote">«أنا مش بمسك أرشيف، أنا بمسك مؤشر. كل مستند بيدخل السجل بياخد تاريخ إصدار وإرسالية وتاريخ استحقاق، وكل يوم انتظار بيتنسب لطرف. من نفس البيانات دي بيطلع رقم واحد يقول للمدير المشروع واقف فين، وحزمة تواريخ بمصادرها تتحط في أي مطالبة. الخمس مؤشرات اللي بستخدمها بتغطي الحلقة كلها: الرد في وقته، المتأخر دلوقتي، إعادة العمل، جودة الإرسال، وجودة الإدخال من أول مرة.»</div>' +
+      '<p style="direction:ltr;text-align:left;font-family:inherit;font-size:13.5px;color:#33474f;background:#f7fafb;padding:12px;border-radius:10px">"I don\'t run an archive, I run a score. Every document gets an issue date, a transmittal number and a response due date, and every day of waiting is attributed to a party. From that one register I can give a project manager a single number that says where the project stands, and a dated, referenced pack that can go straight into a claim. The five measures cover the whole loop: on-time response, current overdue, rework, transmittal quality and first-pass quality."</p>' +
+
+      '<h3>الطباعة والحفظ</h3>' +
+      '<ul>' +
+      '<li>زرار <b>طباعة / PDF</b> بيطبع التبويب اللي مفتوح. عايز الحزمة كاملة؟ اطبع اللوحة، بعدين التحليل، بعدين الخط الزمني.</li>' +
+      '<li><b>تصدير نسخة</b> بينزّل ملف JSON فيه كل بياناتك — احتفظ بيه أو انقله لجهاز تاني بـ<b>استيراد نسخة</b>.</li>' +
+      '<li>على الموبايل: افتح الملف من التنزيلات، ولو المتصفح سأل «افتح بـ» اختار Chrome أو Safari.</li>' +
+      '</ul>' +
+      '<p class="note">بيانات المثال (50 مستند على مشروع «برج النخيل») للعرض بس. امسحها من قائمة ⋯ ← «مسح كل البيانات والبدء فاضي».</p>' +
+      '</div></div>';
+  }
+
+  /* ================== إعدادات المشروع ================== */
+  function openSettings() {
+    el('modalRoot').innerHTML =
+      '<div class="overlay" data-act="overlay"><div class="sheet" style="max-width:520px">' +
+      '<div class="sheet-h"><h3>إعدادات المشروع</h3><button class="icon-btn" data-act="close">✕</button></div>' +
+      '<div class="sheet-b"><div class="form-grid">' +
+        fld('اسم المشروع', '<input type="text" id="s-project" value="' + esc(state.cfg.project) + '">', true) +
+        fld('العميل / المالك', '<input type="text" id="s-client" value="' + esc(state.cfg.client || '') + '">', true) +
+        fld('تاريخ التقرير', '<input type="date" id="s-report" value="' + esc(state.cfg.reportDate || Core.todayISO()) + '">') +
+        fld('المدة التعاقدية الافتراضية (يوم)', '<input type="number" min="1" id="s-days" value="' + state.cfg.contractDays + '">') +
+      '</div><div class="hint" style="margin-top:8px">تاريخ التقرير هو «النهارده» في حساب المتأخر. لو سيبته على تاريخ اليوم، اللوحة بتتحدث لوحدها.</div></div>' +
+      '<div class="sheet-f"><button class="btn primary" data-act="save-settings">حفظ</button>' +
+      '<div class="spacer" style="flex:1"></div><button class="btn ghost" data-act="close">إلغاء</button></div></div></div>';
+  }
+
+  function saveSettings() {
+    state.cfg.project = el('s-project').value.trim() || 'مشروع بدون اسم';
+    state.cfg.client = el('s-client').value.trim();
+    state.cfg.reportDate = el('s-report').value || '';
+    var d = Core.num(el('s-days').value); if (d) state.cfg.contractDays = d;
+    closeModal(); save(); render(); toast('اتحفظ');
+  }
+
+  /* ================== التصدير والاستيراد ================== */
+  function download(text, name, mime) {
+    var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 800);
+  }
+  function exportJSON() {
+    download(JSON.stringify({ app: 'dc-docs', v: 2, cfg: state.cfg, rows: state.rows, isExample: state.isExample }, null, 1),
+      'ضبط-المستندات.json', 'application/json');
+    toast('اتنزلت نسخة');
+  }
+  function exportCSV() {
+    var head = ['رقم المستند', 'الموضوع', 'التخصص', 'النوع', 'الإصدار', 'تاريخ الإصدار', 'رقم الإرسالية',
+      'تاريخ الاستلام', 'مدة الرد', 'تاريخ الاستحقاق', 'تاريخ الرد', 'مرجع الرد', 'المراجع', 'الحالة',
+      'عدد التعليقات', 'الطرف المحتجز', 'أيام الاحتجاز', 'أيام التأخير', 'ملاحظات'];
+    var lines = [head.join(',')];
+    M.docs.forEach(function (d) {
+      lines.push([d.no, d.title, d.disc, d.type, d.rev, d.issueDate, d.transmittal, d.recvDate, d.respDays,
+        d.dueDate, d.respDate, d.replyRef, d.reviewer, d.status, d.comments, d.holder,
+        d.held == null ? '' : d.held, d.late, d.notes].map(function (x) {
+          return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+        }).join(','));
+    });
+    download('\ufeff' + lines.join('\r\n'), 'سجل-المراسلات.csv', 'text/csv');
+    toast('اتنزل السجل');
+  }
+  function importJSON() {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = function () {
+      var f = inp.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var o = JSON.parse(fr.result);
+          if (!o || !Array.isArray(o.rows)) throw new Error('bad');
+          state = { rows: o.rows, cfg: Object.assign({}, EXAMPLE.cfg, o.cfg || {}), isExample: !!o.isExample, savedAt: null };
+          state.cfg.targets = Object.assign({}, EXAMPLE.cfg.targets, (o.cfg || {}).targets || {});
+          state.cfg.weights = Object.assign({}, EXAMPLE.cfg.weights, (o.cfg || {}).weights || {});
+          save(); render(); toast('اتحمّلت النسخة');
+        } catch (e) { toast('الملف مش نسخة صحيحة'); }
+      };
+      fr.readAsText(f);
+    };
+    inp.click();
+  }
+  function copyClaim() {
+    var node = el('claimText'); if (!node) return;
+    var text = node.innerText;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('اتنسخت'); }, function () { fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('اتنسخت'); } catch (e) { toast('مش قادر ينسخ — حدد النص بإيدك'); }
+    ta.remove();
+  }
+
+  /* ================== الأحداث ================== */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!t) { el('menu').classList.add('hide'); return; }
+    var act = t.getAttribute('data-act');
+    if (act === 'cfg' || act === 'q' || act === 'fstatus' || act === 'fdisc' || act === 'tl-only') return;
+
+    if (act === 'tab') { setTab(t.getAttribute('data-tab')); }
+    else if (act === 'print') { window.print(); }
+    else if (act === 'menu') { el('menu').classList.toggle('hide'); ev.stopPropagation(); }
+    else if (act === 'settings') { el('menu').classList.add('hide'); openSettings(); }
+    else if (act === 'save-settings') { saveSettings(); }
+    else if (act === 'export-json') { el('menu').classList.add('hide'); exportJSON(); }
+    else if (act === 'export-csv') { el('menu').classList.add('hide'); exportCSV(); }
+    else if (act === 'import-json') { el('menu').classList.add('hide'); importJSON(); }
+    else if (act === 'load-example') {
+      el('menu').classList.add('hide');
+      if (!confirm('ترجع بيانات المثال؟ اللي عدّلته هيتم استبداله.')) return;
+      state = defaultState(); save(); render(); toast('رجعت بيانات المثال');
+    }
+    else if (act === 'clear-all') {
+      el('menu').classList.add('hide');
+      if (!confirm('هتمسح كل المستندات وتبدأ بسجل فاضي. متأكد؟')) return;
+      state = { rows: [], cfg: state.cfg, isExample: false, savedAt: null };
+      save(); render(); setTab('register'); toast('السجل فاضي — ابدأ بإضافة مستند');
+    }
+    else if (act === 'add') { openEditor(null); }
+    else if (act === 'edit') { openEditor(t.getAttribute('data-id')); }
+    else if (act === 'save') { saveDoc(t.getAttribute('data-id') || null); }
+    else if (act === 'del') { deleteDoc(t.getAttribute('data-id')); }
+    else if (act === 'close') { closeModal(); }
+    else if (act === 'overlay') { if (ev.target === t) closeModal(); }
+    else if (act === 'clear-filter') { ui.preset = ''; ui.q = ''; ui.status = ''; ui.disc = ''; render(); }
+    else if (act === 'reset-targets') {
+      state.cfg.targets = JSON.parse(JSON.stringify(EXAMPLE.cfg.targets));
+      state.cfg.weights = JSON.parse(JSON.stringify(EXAMPLE.cfg.weights));
+      save(); render(); toast('رجعت الأهداف الأصلية');
+    }
+    else if (act === 'tl-order') { ui.tlAsc = !ui.tlAsc; el('panel-timeline').innerHTML = timelineHTML(); }
+    else if (act === 'copy-claim') { copyClaim(); }
+    else if (act === 'drill') {
+      var map = { onTime: 'late', overdue: 'overdue', churn: 'rev', transmittal: 'rejected', firstPass: 'notclean' };
+      ui.preset = map[t.getAttribute('data-key')] || '';
+      ui.q = ''; ui.status = ''; ui.disc = '';
+      render();
+      setTab('register');
+    }
+  });
+
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t.getAttribute) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'q') {
+      ui.q = t.value;
+      el('panel-register').innerHTML = registerHTML();
+      var q = el('q');
+      if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t.getAttribute) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'fstatus') { ui.status = t.value; el('panel-register').innerHTML = registerHTML(); }
+    else if (act === 'fdisc') { ui.disc = t.value; el('panel-register').innerHTML = registerHTML(); }
+    else if (act === 'tl-only') { ui.tlOnlyLate = t.checked; el('panel-timeline').innerHTML = timelineHTML(); }
+    else if (act === 'cfg') {
+      var kind = t.getAttribute('data-kind'), key = t.getAttribute('data-key');
+      var v = Core.num(t.value);
+      if (kind === 'weight' && v != null) state.cfg.weights[key] = v;
+      else if (kind === 'target' && v != null) state.cfg.targets[key] = v;
+      else if (kind === 'reportDate') state.cfg.reportDate = t.value;
+      else if (kind === 'contractDays' && v) state.cfg.contractDays = v;
+      save(); render();
+    }
+  });
+
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace('#/', '');
+    if (h && h !== ui.tab) setTab(h, true);
+  });
+
+  /* ================== التشغيل ================== */
+  state = load();
+  recompute();
+  render();
+  var start = (location.hash || '').replace('#/', '');
+  if (start) setTab(start, true); else setTab('dashboard', true);
+  if (!state.savedAt) save();
+})();
+
+</script>
+</body>
+</html>
